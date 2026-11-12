@@ -1,0 +1,36 @@
+# ----- Datasets (download separately, too large for git) -----
+data/PlantVillage-Dataset/
+data/PlantDoc-Dataset/
+# Any PlantVillage/PlantDoc copy under any subdir of the repo:
+**/PlantVillage-Dataset/
+**/PlantDoc-Dataset/
+notebooks/data/
+
+# ----- Python environments -----
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# ----- IDE / editor -----
+.idea/
+.vscode/
+*.iml
+
+# ----- Local backup files -----
+*.bak
+*.pristine
+
+# ----- OS cruft -----
+.DS_Store
+Thumbs.db
+
+# ----- Private: supervisor's personal CV (contains phone/email) -----
+doc/Pawan.pdf
+
+# ----- Tool-specific agent state (empty but kept out) -----
+.claude/

@@ -1,0 +1,53 @@
+{
+  "dataset": {
+    "total_images": 54305,
+    "num_classes": 38,
+    "novel_class_names": [
+      "Apple___Black_rot",
+      "Cherry_(including_sour)___healthy",
+      "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "Corn_(maize)___Common_rust_",
+      "Grape___healthy",
+      "Orange___Haunglongbing_(Citrus_greening)",
+      "Peach___healthy"
+    ]
+  },
+  "model": {
+    "backbone": "MobileNetV3-Small",
+    "backbone_dim": 576,
+    "projection_dim": 128,
+    "total_params": 1108128,
+    "distance": "euclidean"
+  },
+  "training": {
+    "n_way": 5,
+    "k_shot": 5,
+    "q_query": 15,
+    "epochs_completed": 3,
+    "best_val_acc": 91.95
+  },
+  "protonet_results": {
+    "1": [
+      87.61,
+      1.2
+    ],
+    "5": [
+      95.45,
+      0.56
+    ],
+    "10": [
+      95.79,
+      0.51
+    ]
+  },
+  "baseline_results": {
+    "5_shot": 85.6
+  },
+  "ablation": {},
+  "deployment": {
+    "onnx_size_mb": 4.5,
+    "torchscript_size_mb": 4.8,
+    "onnx_latency_mean_ms": 5.5,
+    "onnx_latency_p95_ms": 7.1
+  }
+}

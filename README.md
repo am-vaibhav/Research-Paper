@@ -21,6 +21,9 @@ Research Paper/
 ├── models/                  Trained checkpoints (best_protonet.pt, ONNX, TorchScript)
 ├── results/                 pipeline_results.json, meta_splits.pt
 ├── figures/                 Architecture, episodic-training, GradCAM, t-SNE, curves...
+├── mobile/                  CropSpot — browser-based few-shot scanner (PWA)
+│   ├── index.html · app.js · style.css · manifest.json · sw.js
+│   └── model/crop_disease_model.onnx  (bundled for offline use)
 └── data/                    (PlantVillage + PlantDoc live here — not in git)
 ```
 
@@ -72,6 +75,26 @@ python3 scripts/update_documents.py
 ## Deployment
 
 The trained model is exported to both **ONNX** (4.5 MB) and **TorchScript** (4.8 MB); CPU benchmarks live in Table 5.2 of the thesis.
+
+## Mobile prototype (PWA)
+
+`mobile/` is a browser-based Progressive Web App that runs the exported
+ONNX model entirely on-device via **ONNX Runtime Web**. Few-shot UX:
+user creates classes at runtime → uploads 3+ example photos per class →
+the app computes a prototype per class → user snaps a query photo and
+sees the top prediction with per-class probability bars. Works offline
+after first load; installable to the phone home screen.
+
+**Try it locally:**
+```bash
+python3 -m http.server 8080 --directory mobile
+# then open http://localhost:8080/ in Chrome/Safari
+# from a phone on the same Wi-Fi: http://<your-LAN-IP>:8080/
+```
+
+**Deploy via GitHub Pages:** push this branch, then in the repo's
+*Settings → Pages* choose *Deploy from a branch → `main` → `/` (root)*.
+The app will be live at `https://am-vaibhav.github.io/Research-Paper/mobile/`.
 
 ## Documents
 

@@ -1,12 +1,13 @@
 // Minimal service worker for offline support.
 // Caches the shell + the ONNX model on first load so the app works offline.
-const CACHE = "cropspot-v1";
+const CACHE = "cropspot-v2";
 const SHELL = [
   "./",
   "./index.html",
   "./app.js",
   "./style.css",
   "./manifest.json",
+  "./prototypes.json",
   "./model/crop_disease_model.onnx",
   "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js",
 ];

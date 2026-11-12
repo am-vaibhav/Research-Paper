@@ -61,12 +61,43 @@ body {
 .status.ok  { background: rgba(255,255,255,0.22); }
 .status.err { background: #C0392B; }
 
+/* --- Mode tabs (Quick scan / Custom classes) --- */
+.mode-tabs {
+  display: flex;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 0 6px;
+  overflow-x: auto;
+}
+.mode-tab {
+  flex: 1;
+  min-width: 140px;
+  padding: 12px 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.mode-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Mode panels (one visible at a time) */
+.mode-panel { display: none; padding: 0; }
+.mode-panel.active { display: block; }
+
 /* --- Stepper --- */
 .stepper {
   display: flex; gap: 6px;
   padding: 10px 12px;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
+  margin: 0 -12px 12px -12px;
 }
 .step {
   flex: 1;
@@ -94,7 +125,9 @@ body {
 main { padding: 12px; max-width: 760px; margin: 0 auto; }
 .panel { display: none; }
 .panel.active { display: block; }
-.panel h2 { margin: 6px 4px 8px; font-size: 18px; }
+.panel h2, .mode-panel > h2 { margin: 6px 4px 8px; font-size: 18px; }
+code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.9em;
+       background: var(--border); padding: 1px 5px; border-radius: 4px; }
 .hint { color: var(--ink-soft); margin: 0 4px 12px; }
 .hint.small { font-size: 12px; margin-top: 8px; }
 em { font-style: italic; }

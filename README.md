@@ -79,11 +79,29 @@ The trained model is exported to both **ONNX** (4.5 MB) and **TorchScript** (4.8
 ## Mobile prototype (PWA)
 
 `mobile/` is a browser-based Progressive Web App that runs the exported
-ONNX model entirely on-device via **ONNX Runtime Web**. Few-shot UX:
-user creates classes at runtime → uploads 3+ example photos per class →
-the app computes a prototype per class → user snaps a query photo and
-sees the top prediction with per-class probability bars. Works offline
-after first load; installable to the phone home screen.
+ONNX model entirely on-device via **ONNX Runtime Web**. Two modes in
+a single tab-switch:
+
+- **Quick scan** (default, farmer-facing): the app loads
+  `mobile/prototypes.json` — a tiny file (≈90 KB) of precomputed 128-dim
+  prototypes for every disease in the shipped catalog — and classifies a
+  single query photo in one step. Zero setup, works offline.
+- **Custom classes** (expert-facing): user creates classes at runtime,
+  uploads 3+ support photos per class; the app embeds them, builds a
+  prototype per class, then classifies query photos. This is the flow an
+  agronomist uses to add a new or rare disease.
+
+Both modes share the same ONNX model, preprocessing, and nearest-prototype
+classifier. The app is installable to the phone home screen.
+
+**Regenerate prototypes after retraining:**
+```bash
+python3 scripts/build_prototypes.py          # all 38 classes, K=5 supports each
+# optional:
+#   --model models/best_protonet.pt   (use a different checkpoint)
+#   --k 10                            (more supports -> tighter prototype)
+#   --classes "Apple___Black_rot,Corn_(maize)___Common_rust_,..."  (subset)
+```
 
 **Try it locally:**
 ```bash

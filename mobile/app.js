@@ -1,38 +1,44 @@
 // CropSpot — Few-shot crop-disease scanner (PWA)
-// Loads crop_disease_model.onnx (MobileNetV3-Small + projection head, 128-dim
-// output), builds a prototype per user-supplied class from support images,
-// then classifies a query image by nearest prototype (Euclidean / softmax).
+// Two modes:
+//   • Quick scan      — classify a query image against expert-curated
+//                       prototypes shipped in mobile/prototypes.json.
+//                       Target user: farmer. Zero setup.
+//   • Custom classes  — user creates classes at runtime, uploads 3+ support
+//                       photos per class, app builds prototypes, then
+//                       classifies a query. Target user: expert adding a
+//                       new or rare disease to the catalog.
+// Both modes share the same ONNX model, preprocessing, and classifier.
 
 "use strict";
 
-const MODEL_URL = "model/crop_disease_model.onnx";
-const IMG_SIZE = 224;
-const RESIZE_SHORT = 256;
-const MEAN = [0.485, 0.456, 0.406];
-const STD  = [0.229, 0.224, 0.225];
+const MODEL_URL      = "model/crop_disease_model.onnx";
+const PROTOTYPES_URL = "prototypes.json";
+const IMG_SIZE       = 224;
+const RESIZE_SHORT   = 256;
+const MEAN           = [0.485, 0.456, 0.406];
+const STD            = [0.229, 0.224, 0.225];
 
 // ------------------------------------------------------------------
 // Global state
 // ------------------------------------------------------------------
 const state = {
-  session: null,            // ort.InferenceSession
-  classes: [],              // [{ id, name, images: [{file, url, embedding?}], prototype? }]
-  queryFile: null,
+  session: null,             // ort.InferenceSession
+  catalog: null,             // { classes: [{name, key, prototype:Float32Array}] }
+  classes: [],               // Custom mode: user-added classes
+  queryFile: null,           // Custom mode query
   queryEmbedding: null,
 };
 let classIdCounter = 0;
 
 // ------------------------------------------------------------------
 // Preprocess: HTMLImageElement -> Float32Array [1, 3, 224, 224]
-// (torchvision eval_transform equivalent)
+// Matches torchvision eval_transform used by run_pipeline.py.
 // ------------------------------------------------------------------
 function preprocessImage(img) {
-  // Resize so the SHORTEST side = 256, preserving aspect ratio
   const scale = RESIZE_SHORT / Math.min(img.width, img.height);
   const w = Math.round(img.width * scale);
   const h = Math.round(img.height * scale);
 
-  // Draw onto a 224x224 canvas, center-cropping the 256-resized image
   const canvas = document.createElement("canvas");
   canvas.width = IMG_SIZE;
   canvas.height = IMG_SIZE;
@@ -44,8 +50,6 @@ function preprocessImage(img) {
   const { data } = ctx.getImageData(0, 0, IMG_SIZE, IMG_SIZE);
   const pixels = IMG_SIZE * IMG_SIZE;
   const chw = new Float32Array(3 * pixels);
-
-  // RGBA -> CHW, normalize with ImageNet stats
   for (let i = 0; i < pixels; i++) {
     const r = data[4 * i    ] / 255;
     const g = data[4 * i + 1] / 255;
@@ -67,7 +71,6 @@ async function fileToImage(file) {
       img.src = url;
     });
   } finally {
-    // Keep a URL only long enough to decode; preview uses its own URL.
     URL.revokeObjectURL(url);
   }
 }
@@ -77,7 +80,6 @@ async function embedFile(file) {
   const chw = preprocessImage(img);
   const tensor = new ort.Tensor("float32", chw, [1, 3, IMG_SIZE, IMG_SIZE]);
   const out = await state.session.run({ image: tensor });
-  // output name = "embedding" (set in torch.onnx.export)
   return Float32Array.from(out.embedding.data);
 }
 
@@ -100,30 +102,32 @@ function euclidean(a, b) {
   return Math.sqrt(s);
 }
 
-function classifyAgainstPrototypes(queryEmb, classes) {
-  const dists = classes.map(c => euclidean(queryEmb, c.prototype));
-  // softmax over negative distances
+function classifyAgainstPrototypes(queryEmb, items) {
+  // items: [{name, prototype:Float32Array}]
+  const dists = items.map(c => euclidean(queryEmb, c.prototype));
   const negs = dists.map(d => -d);
   const m = Math.max(...negs);
   const exps = negs.map(n => Math.exp(n - m));
   const sum = exps.reduce((a, b) => a + b);
   const probs = exps.map(e => e / sum);
-  return classes.map((c, i) => ({
-    name: c.name, distance: dists[i], prob: probs[i],
-  })).sort((a, b) => b.prob - a.prob);
+  return items.map((c, i) => ({ name: c.name, prob: probs[i], distance: dists[i] }))
+              .sort((a, b) => b.prob - a.prob);
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (ch) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+  ));
 }
 
 // ------------------------------------------------------------------
-// Model init
+// Init: load model + prototypes catalog in parallel
 // ------------------------------------------------------------------
 async function initModel() {
   const status = document.getElementById("model-status");
+  status.textContent = "model: loading…";
   try {
-    status.textContent = "model: loading…";
-    // Use CPU WASM backend by default; ORT Web picks threads if COOP/COEP set.
-    ort.env.wasm.numThreads = Math.min(
-      navigator.hardwareConcurrency || 2, 4
-    );
+    ort.env.wasm.numThreads = Math.min(navigator.hardwareConcurrency || 2, 4);
     ort.env.wasm.simd = true;
     state.session = await ort.InferenceSession.create(MODEL_URL, {
       executionProviders: ["wasm"],
@@ -134,15 +138,104 @@ async function initModel() {
     console.error(e);
     status.textContent = "model: failed";
     status.classList.add("err");
-    alert(
-      "Could not load the ONNX model. Make sure model/crop_disease_model.onnx " +
-      "is present and the page is served over HTTP(S), not file://.\n\n" + e
-    );
+    alert("Could not load the ONNX model. Serve the app over HTTP(S), not " +
+          "file://, and make sure mobile/model/crop_disease_model.onnx exists.\n\n" + e);
+  }
+}
+
+async function loadCatalog() {
+  const sizeEl = document.getElementById("quick-catalog-size");
+  const statusEl = document.getElementById("quick-catalog-status");
+  try {
+    const res = await fetch(PROTOTYPES_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const raw = await res.json();
+    // Convert each prototype array to Float32Array for speed
+    state.catalog = {
+      ...raw,
+      classes: raw.classes.map(c => ({
+        key: c.key, name: c.name,
+        prototype: Float32Array.from(c.prototype),
+      })),
+    };
+    sizeEl.textContent = state.catalog.classes.length;
+    statusEl.textContent =
+      `Catalog from ${raw.model_source || "model"} · ${raw.num_support_per_class || "?"} support imgs/class · ${raw.backbone || "?"}`;
+  } catch (e) {
+    console.error(e);
+    sizeEl.textContent = "0";
+    statusEl.textContent =
+      `Could not load ${PROTOTYPES_URL}: ${e}. Run scripts/build_prototypes.py to create it.`;
+    statusEl.style.color = "var(--danger)";
   }
 }
 
 // ------------------------------------------------------------------
-// Step 1 — Classes UI
+// Mode switching
+// ------------------------------------------------------------------
+function switchMode(mode) {
+  for (const el of document.querySelectorAll(".mode-panel"))  el.classList.remove("active");
+  for (const el of document.querySelectorAll(".mode-tab"))    el.classList.remove("active");
+  document.getElementById(`mode-${mode}`).classList.add("active");
+  document.getElementById(`tab-${mode}`).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ------------------------------------------------------------------
+// QUICK-SCAN mode
+// ------------------------------------------------------------------
+async function onQuickFile(file) {
+  const preview = document.getElementById("quick-preview");
+  const dz = document.getElementById("quick-drop");
+  const results = document.getElementById("quick-results");
+  const bars = document.getElementById("quick-bars");
+  const top  = document.getElementById("quick-topclass");
+  const another = document.getElementById("quick-another");
+
+  if (preview.src) URL.revokeObjectURL(preview.src);
+  preview.src = URL.createObjectURL(file);
+  dz.classList.add("has-image");
+  results.hidden = false;
+  another.hidden = true;
+  bars.innerHTML = "<div class='hint small'>Running inference…</div>";
+  top.textContent = "";
+
+  if (!state.session) {
+    bars.innerHTML = "<div class='hint small' style='color:var(--danger)'>Model not loaded yet.</div>";
+    return;
+  }
+  if (!state.catalog || !state.catalog.classes.length) {
+    bars.innerHTML = "<div class='hint small' style='color:var(--danger)'>No prototypes catalog loaded.</div>";
+    return;
+  }
+
+  try {
+    const qe = await embedFile(file);
+    const predictions = classifyAgainstPrototypes(qe, state.catalog.classes);
+
+    const TOPK = 5;
+    const topPreds = predictions.slice(0, TOPK);
+    bars.innerHTML = "";
+    topPreds.forEach((p, i) => {
+      const row = document.createElement("div");
+      row.className = "result-row" + (i === 0 ? " top" : "");
+      row.innerHTML = `
+        <span class="name">${escapeHtml(p.name)}</span>
+        <span class="bar-wrap"><span class="bar" style="width:${(p.prob * 100).toFixed(1)}%"></span></span>
+        <span class="pct">${(p.prob * 100).toFixed(1)}%</span>
+      `;
+      bars.appendChild(row);
+    });
+    top.textContent = `Predicted: ${predictions[0].name}`;
+    another.hidden = false;
+  } catch (e) {
+    console.error(e);
+    bars.innerHTML = `<div class="hint small" style="color:var(--danger)">Error: ${escapeHtml(String(e))}</div>`;
+  }
+}
+
+// ------------------------------------------------------------------
+// CUSTOM mode — step 1: class management
 // ------------------------------------------------------------------
 function addClass() {
   const id = ++classIdCounter;
@@ -165,7 +258,6 @@ function addImagesToClass(id, fileList) {
     if (!f.type.startsWith("image/")) continue;
     cls.images.push({ file: f, url: URL.createObjectURL(f) });
   }
-  // Any prototype work is now stale.
   cls.prototype = undefined;
   renderClasses();
 }
@@ -201,7 +293,6 @@ function renderClasses() {
   state.classes.forEach(cls => {
     const card = document.createElement("div");
     card.className = "class-card";
-
     card.innerHTML = `
       <header>
         <input class="class-name-input" type="text" value="${escapeHtml(cls.name)}" placeholder="Class name">
@@ -243,21 +334,13 @@ function renderClasses() {
         ${ok ? "✓ ok" : "need " + (3 - cls.images.length) + " more"}
       </span>
     `;
-
     root.appendChild(card);
   });
-
   updateStep1Button();
 }
 
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, (ch) => (
-    {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]
-  ));
-}
-
 // ------------------------------------------------------------------
-// Step 2 — Build prototypes with progress
+// CUSTOM mode — step 2: build prototypes
 // ------------------------------------------------------------------
 async function buildPrototypes() {
   const bar   = document.getElementById("proto-progress-bar");
@@ -274,8 +357,7 @@ async function buildPrototypes() {
   for (const cls of state.classes) {
     const embs = [];
     for (const im of cls.images) {
-      label.textContent =
-        `Embedding ${embedded + 1}/${totalImgs} — "${cls.name}"`;
+      label.textContent = `Embedding ${embedded + 1}/${totalImgs} — "${cls.name}"`;
       // eslint-disable-next-line no-await-in-loop
       const e = im.embedding ?? await embedFile(im.file);
       im.embedding = e;
@@ -288,15 +370,14 @@ async function buildPrototypes() {
 
   label.textContent = `Done — ${totalImgs} images embedded, ${state.classes.length} prototypes built`;
   done.hidden = false;
-  const summary = document.getElementById("proto-summary");
-  summary.innerHTML = state.classes
+  document.getElementById("proto-summary").innerHTML = state.classes
     .map(c => `<li>${escapeHtml(c.name)} · ${c.images.length} support image${c.images.length === 1 ? "" : "s"} · prototype ready</li>`)
     .join("");
   to3.disabled = false;
 }
 
 // ------------------------------------------------------------------
-// Step 3 — Classify a query image
+// CUSTOM mode — step 3: classify a query
 // ------------------------------------------------------------------
 async function setQuery(file) {
   state.queryFile = file;
@@ -343,13 +424,10 @@ async function classifyQuery() {
   }
 }
 
-// ------------------------------------------------------------------
-// Step navigation
-// ------------------------------------------------------------------
 function showStep(n) {
-  for (const p of document.querySelectorAll(".panel")) p.classList.remove("active");
+  for (const p of document.querySelectorAll("#mode-custom .panel")) p.classList.remove("active");
   document.getElementById(`step-${n}`).classList.add("active");
-  document.querySelectorAll(".stepper .step").forEach(el => {
+  document.querySelectorAll("#mode-custom .stepper .step").forEach(el => {
     const si = +el.dataset.step;
     el.classList.toggle("active", si === n);
     el.classList.toggle("done",   si <  n);
@@ -358,16 +436,36 @@ function showStep(n) {
 }
 
 // ------------------------------------------------------------------
-// Wire everything up
+// Wire up
 // ------------------------------------------------------------------
 window.addEventListener("DOMContentLoaded", () => {
+  // Kick off both async loads
   initModel().then(updateStep1Button);
+  loadCatalog();
 
-  // Seed with 2 empty classes so the UI makes sense on first load
+  // Seed custom mode with two empty classes for discoverability
   addClass();
   addClass();
 
+  // Mode tabs
+  document.getElementById("tab-quick").addEventListener("click",
+    () => switchMode("quick"));
+  document.getElementById("tab-custom").addEventListener("click",
+    () => switchMode("custom"));
+
+  // Quick-scan file picker
+  const qdz = document.getElementById("quick-drop");
+  const qff = document.getElementById("quick-file");
+  qdz.addEventListener("click", () => qff.click());
+  qff.addEventListener("change", (e) => {
+    if (e.target.files[0]) onQuickFile(e.target.files[0]);
+    e.target.value = "";
+  });
+  document.getElementById("quick-another").addEventListener("click", () => qff.click());
+
+  // Custom mode — step 1
   document.getElementById("add-class").addEventListener("click", addClass);
+  // Step transitions
   document.getElementById("to-step-2").addEventListener("click", async () => {
     showStep(2);
     await buildPrototypes();
@@ -376,7 +474,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("to-step-3").addEventListener("click", () => showStep(3));
   document.getElementById("back-to-step-2").addEventListener("click", () => showStep(2));
 
-  // Step 3 — drop/click to pick query
+  // Custom mode — step 3 file picker
   const dz = document.getElementById("query-drop");
   const qf = document.getElementById("query-file");
   dz.addEventListener("click", () => qf.click());
@@ -384,11 +482,9 @@ window.addEventListener("DOMContentLoaded", () => {
     if (e.target.files[0]) setQuery(e.target.files[0]);
     e.target.value = "";
   });
-  document.getElementById("classify-another").addEventListener("click", () => {
-    qf.click();
-  });
+  document.getElementById("classify-another").addEventListener("click", () => qf.click());
 
-  // Register service worker (optional offline cache)
+  // Service worker (offline cache)
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }

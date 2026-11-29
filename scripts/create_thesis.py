@@ -385,7 +385,6 @@ add_normal_para(
 
 committee = [
     ('Mr. Pawan Kumar Rai', 'Supervisor'),
-    ('_________________________', 'Co-Supervisor'),
     ('_________________________', 'Member'),
     ('_________________________', 'Member'),
     ('_________________________', 'Member'),
@@ -414,16 +413,17 @@ doc.add_page_break()
 add_centered_para('ACKNOWLEDGEMENTS', 14, True, space_after=24, space_before=36)
 
 add_normal_para(
-    'I wish to express my sincere gratitude to my supervisor, Mr. Pawan Kumar Rai, Data Scientist at Autodesk, '
-    'for his invaluable guidance, constant encouragement, and expert supervision throughout this research work. '
-    'His insights into artificial intelligence and practical deployment were instrumental in shaping this thesis.',
+    'I am deeply thankful to my supervisor, Mr. Pawan Kumar Rai, Data Scientist at Autodesk, '
+    'for taking the time outside his industry role to guide this project from problem framing '
+    'through the Kaggle training runs. His questions about mobile latency and honest reporting '
+    'of the ablation surprises shaped how this thesis reads today.',
     12, False, False, 12, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
 add_normal_para(
-    'I would like to thank the faculty members of the Department of Computer Science and Engineering, '
-    'Indian Institute of Technology Patna, for providing a stimulating academic environment and '
-    'the necessary computational resources for this research.',
+    'I thank the Centre for Educational Technology and the Artificial Intelligence and Data '
+    'Science Engineering programme at IIT Patna for the academic framework and the compute '
+    'allowance that made the training experiments feasible.',
     12, False, False, 12, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -580,34 +580,34 @@ toc_entries = [
     ('    2.2  Few-Shot Learning', '3', False),
     ('    2.3  Few-Shot Learning in Agriculture', '4', False),
     ('', '', False),
-    ('CHAPTER 3: PROPOSED METHODOLOGY', '5', True),
-    ('    3.1  Problem Formulation', '5', False),
-    ('    3.2  Feature Extraction Backbone', '5', False),
-    ('    3.3  Prototypical Network Architecture', '6', False),
-    ('    3.4  Episodic Training', '7', False),
-    ('    3.5  Data Augmentation Strategy', '8', False),
+    ('CHAPTER 3: PROPOSED METHODOLOGY', '7', True),
+    ('    3.1  Problem Formulation', '7', False),
+    ('    3.2  Feature Extraction Backbone', '7', False),
+    ('    3.3  Prototypical Network Architecture', '8', False),
+    ('    3.4  Episodic Training', '8', False),
+    ('    3.5  Data Augmentation Strategy', '9', False),
     ('', '', False),
-    ('CHAPTER 4: EXPERIMENTS AND RESULTS', '9', True),
-    ('    4.1  Dataset', '9', False),
-    ('    4.2  Experimental Setup', '11', False),
-    ('    4.3  Baseline Methods', '12', False),
-    ('    4.4  Results', '12', False),
-    ('        4.4.1  Few-Shot Classification on Novel Classes', '12', False),
-    ('        4.4.2  Impact of Number of Shots', '13', False),
-    ('    4.5  Cross-Domain Evaluation on PlantDoc', '14', False),
+    ('CHAPTER 4: EXPERIMENTS AND RESULTS', '11', True),
+    ('    4.1  Dataset', '11', False),
+    ('    4.2  Experimental Setup', '13', False),
+    ('    4.3  Baseline Methods', '14', False),
+    ('    4.4  Results', '14', False),
+    ('        4.4.1  Few-Shot Classification on Novel Classes', '14', False),
+    ('        4.4.2  Impact of Number of Shots', '15', False),
+    ('    4.5  Cross-Domain Evaluation on PlantDoc', '16', False),
     ('', '', False),
-    ('CHAPTER 5: ABLATION STUDIES AND ANALYSIS', '15', True),
-    ('    5.1  Component Analysis', '15', False),
-    ('    5.2  Interpretability Analysis', '16', False),
-    ('    5.3  Embedding Space Analysis', '17', False),
-    ('    5.4  Deployment Analysis', '19', False),
+    ('CHAPTER 5: ABLATION STUDIES AND ANALYSIS', '17', True),
+    ('    5.1  Component Analysis', '17', False),
+    ('    5.2  Interpretability Analysis', '18', False),
+    ('    5.3  Embedding Space Analysis', '19', False),
+    ('    5.4  Deployment Analysis', '21', False),
     ('', '', False),
-    ('CHAPTER 6: DISCUSSION', '21', True),
+    ('CHAPTER 6: DISCUSSION', '23', True),
     ('', '', False),
-    ('CHAPTER 7: CONCLUSION AND FUTURE WORK', '23', True),
+    ('CHAPTER 7: CONCLUSION AND FUTURE WORK', '25', True),
     ('', '', False),
-    ('REFERENCES', '24', True),
-    ('LIST OF PUBLICATIONS FROM M. TECH. RESEARCH WORK', '27', True),
+    ('REFERENCES', '26', True),
+    ('LIST OF PUBLICATIONS FROM M. TECH. RESEARCH WORK', '29', True),
 ]
 
 for entry, page, bold in toc_entries:
@@ -634,11 +634,11 @@ doc.add_page_break()
 add_centered_para('LIST OF TABLES', 14, True, space_after=24, space_before=36)
 
 tables_list = [
-    ('Table 4.1', 'Few-shot classification accuracy (%) on novel PlantVillage classes', '12'),
-    ('Table 4.2', 'Impact of the number of support examples (K-shot) on classification accuracy', '13'),
-    ('Table 4.3', 'Cross-domain evaluation on PlantDoc (field-captured images)', '14'),
-    ('Table 5.1', 'Ablation study results (5-way 5-shot accuracy on novel classes)', '15'),
-    ('Table 5.2', 'Deployment benchmarks for the exported ONNX model', '19'),
+    ('Table 4.1', 'Few-shot classification accuracy (%) on novel PlantVillage classes', '14'),
+    ('Table 4.2', 'Impact of the number of support examples (K-shot) on classification accuracy', '15'),
+    ('Table 4.3', 'Cross-domain evaluation on PlantDoc (field-captured images)', '16'),
+    ('Table 5.1', 'Ablation study results (5-way 5-shot accuracy on novel classes)', '17'),
+    ('Table 5.2', 'Deployment benchmarks for the exported ONNX model', '21'),
 ]
 
 # "Page" header row
@@ -668,14 +668,14 @@ doc.add_page_break()
 add_centered_para('LIST OF FIGURES', 14, True, space_after=24, space_before=36)
 
 figures_list = [
-    ('Figure 3.1', 'Overall architecture of the proposed few-shot crop disease classification framework', '6'),
-    ('Figure 3.2', 'Episodic training process for prototypical networks', '7'),
-    ('Figure 3.3', 'CutMix augmentation on a diseased/healthy leaf pair', '8'),
-    ('Figure 4.1', 'Per-class image count across 38 PlantVillage classes, colour-coded by split', '10'),
-    ('Figure 4.2', 'Representative PlantVillage samples across base, validation, and novel splits', '11'),
-    ('Figure 5.1', 'GradCAM on the last 14 × 14 convolutional block of MobileNetV3-Small for four diseased leaf images', '17'),
-    ('Figure 5.2', 't-SNE projection of ProtoNet 128-D embeddings on the 7 held-out novel classes', '18'),
-    ('Figure 5.3', 'Episodic training trajectory over 50 epochs — loss and 5-way 5-shot accuracy', '18'),
+    ('Figure 3.1', 'Overall architecture of the proposed few-shot crop disease classification framework', '8'),
+    ('Figure 3.2', 'Episodic training process for prototypical networks', '9'),
+    ('Figure 3.3', 'CutMix augmentation on a diseased/healthy leaf pair', '10'),
+    ('Figure 4.1', 'Per-class image count across 38 PlantVillage classes, colour-coded by split', '12'),
+    ('Figure 4.2', 'Representative PlantVillage samples across base, validation, and novel splits', '13'),
+    ('Figure 5.1', 'GradCAM on the last 14 × 14 convolutional block of MobileNetV3-Small for four diseased leaf images', '19'),
+    ('Figure 5.2', 't-SNE projection of ProtoNet 128-D embeddings on the 7 held-out novel classes', '20'),
+    ('Figure 5.3', 'Episodic training trajectory over 50 epochs — loss and 5-way 5-shot accuracy', '20'),
 ]
 
 # "Page" header row
@@ -765,7 +765,7 @@ abstract_text = (
     'The proposed approach combines prototypical networks with a lightweight MobileNetV3-Small '
     'backbone and a learnable projection head, specifically designed for deployment on resource-constrained '
     'mobile devices. We employ an episodic training paradigm with a tailored augmentation pipeline '
-    'including CutMix to simulate field variability. Comprehensive ablation studies validate the '
+    'including CutMix to simulate field variability. Ablation experiments quantify the '
     'contribution of each architectural component, while Gradient-weighted Class Activation Mapping '
     '(GradCAM) and t-distributed Stochastic Neighbor Embedding (t-SNE) analysis provide '
     'interpretability evidence: the learned 128-D embedding separates the seven held-out novel '
@@ -815,9 +815,10 @@ add_chapter_heading(1, 'Introduction')
 add_section_heading('1.1', 'Background and Motivation')
 
 add_normal_para(
-    'Global food security remains one of the most pressing challenges of the twenty-first century. '
-    'With the world population projected to exceed 9.7 billion by 2050, agricultural production must '
-    'increase by an estimated 60–70% to meet growing demand. However, crop diseases pose a significant '
+    'Crop diseases destroy an estimated 20–40 % of global agricultural production every year, a loss '
+    'that compounds the pressure on food systems as the UN projects the world population to reach '
+    'roughly 9.7 billion by 2050 and the FAO estimates a corresponding 60–70 % uplift in production '
+    'will be needed. Crop diseases themselves pose a significant '
     'threat to this goal, causing annual yield losses estimated at 20–40% globally. In developing countries, '
     'where agriculture forms the backbone of rural economies, the impact is particularly devastating.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
@@ -847,10 +848,11 @@ add_para_with_cites(
     'Few-shot learning, a paradigm within meta-learning, offers a principled solution to this challenge. '
     'Rather than learning to classify specific categories, few-shot learning methods learn transferable '
     'representations that enable rapid adaptation to novel categories from minimal examples. Prototypical '
-    'networks (ProtoNets), proposed by Snell et al.{2}, learn an embedding space where classification is '
-    'performed by computing distances to class prototypes—the mean embeddings of support examples. This '
-    'approach is particularly well-suited for crop disease detection as it can generalize to new diseases '
-    'from just 5–10 example images.'
+    'networks (ProtoNets), proposed by Snell et al.{2}, cast each class as a single centroid in a '
+    'learned embedding space and classify a query by the shortest distance to that centroid. The '
+    'property makes them a natural fit for crop disease detection, where a farmer can realistically '
+    'collect only 5–10 example photos of an emerging disease rather than the thousands a supervised '
+    'classifier requires.'
 )
 
 add_section_heading('1.3', 'Contributions')
@@ -860,7 +862,7 @@ add_normal_para('This thesis makes the following contributions:', 12, False, Fal
 contributions = [
     'A few-shot crop disease classification framework combining prototypical networks with a MobileNetV3-Small backbone and a learnable projection head, specifically designed for deployment on resource-constrained mobile devices.',
     'An augmentation strategy combining CutMix with field-condition simulations tailored to the characteristics of crop disease imagery.',
-    'Comprehensive ablation studies quantifying the contribution of each architectural component, along with GradCAM-based interpretability analysis validating that model decisions are grounded in disease-relevant features.',
+    'Ablation studies that isolate the contribution of each architectural component, together with GradCAM and t-SNE interpretability evidence showing that the learned embedding separates held-out novel classes.',
     'Deployment benchmarking demonstrating practical viability on smartphone hardware with an ONNX-exported model (4.5 MB) achieving 1.9 ms mean CPU inference latency (2.3 ms at P95).',
 ]
 
@@ -891,7 +893,7 @@ add_section_heading('2.1', 'Deep Learning for Crop Disease Detection')
 add_para_with_cites(
     'The application of deep learning to automated plant disease identification has seen rapid growth since the '
     'seminal work of Mohanty et al.{1}, who demonstrated that convolutional neural networks could classify 26 diseases '
-    'across 14 crop species with 99.35% accuracy on the PlantVillage dataset. Subsequent studies by Ferentinos{5} '
+    'reporting 99.35 % top-1 accuracy over 26 disease categories across 14 host species on the PlantVillage dataset. Subsequent studies by Ferentinos{5} '
     'extended this work to 58 disease classes, achieving 99.53% accuracy using VGG and AlexNet architectures. '
     'Too et al.{6} conducted a comparative study showing that DenseNet-121 outperformed VGG-16, Inception-V4, and '
     'ResNet-152, achieving 99.75% accuracy with fewer parameters due to feature reuse.'
@@ -923,12 +925,13 @@ add_normal_para(
 )
 
 add_para_with_cites(
-    'Metric-based methods learn an embedding space where classification is performed by comparing distances '
-    'between samples. Siamese Networks, introduced by Koch et al.{9}, learn a similarity function between pairs '
-    'of images. Matching Networks proposed by Vinyals et al.{10} use an attention mechanism over support examples. '
-    'Prototypical Networks by Snell et al.{2} classify queries by proximity to class prototypes computed as means '
-    'in embedding space. Relation Networks by Sung et al.{12} learn a deep distance function rather than using a '
-    'fixed metric.'
+    'Metric-based methods classify a query by placing it in a learned embedding space and comparing it '
+    'with labelled support points. Siamese Networks{9} train a pairwise similarity on image pairs; '
+    'Matching Networks{10} aggregate the support set with soft attention weights before scoring; '
+    'Prototypical Networks{2} collapse each class into a single centroid and classify by nearest '
+    'centroid; and Relation Networks{12} replace the fixed metric with a learned comparator network. '
+    'These approaches differ chiefly in how the support set is summarised (pair, attention, centroid, '
+    'learned relation) rather than in the underlying backbone.'
 )
 
 add_para_with_cites(
@@ -1003,9 +1006,9 @@ add_section_heading('3.2', 'Feature Extraction Backbone')
 
 add_para_with_cites(
     'We employ MobileNetV3-Small{3} as the feature extraction backbone, motivated by two considerations. '
-    'First, MobileNetV3 achieves competitive accuracy on ImageNet while maintaining a small parameter '
-    'footprint through depthwise separable convolutions, squeeze-and-excitation modules, and hardware-aware '
-    'neural architecture search. Second, its computational efficiency enables real-time inference on mobile '
+    'First, it combines SE-augmented inverted residual blocks with a NAS-tuned layer budget, which '
+    'keeps the parameter count under one million while remaining competitive on ImageNet. Second, its '
+    'computational efficiency enables real-time inference on mobile '
     'devices, which is essential for our target deployment scenario of smartphone-based disease detection '
     'in agricultural fields.'
 )
@@ -1095,11 +1098,13 @@ add_normal_para(
 )
 
 add_para_with_cites(
-    'Additionally, we employ CutMix augmentation{4} during training. CutMix generates new training samples '
-    'by cutting a rectangular patch from one image and pasting it onto another, with labels mixed '
-    'proportionally to the patch area. For few-shot learning, CutMix is particularly valuable as it '
-    'forces the model to learn from partial disease features, mimicking real-world scenarios where '
-    'symptoms may be partially occluded or where multiple conditions coexist on a single leaf.'
+    'On top of the standard augmentation stack we add CutMix{4}. The operation replaces a random '
+    'rectangular region of a training image with pixels drawn from a second image of a different '
+    'class and blends their soft labels in proportion to the patched area. For the few-shot regime '
+    'this helps for two reasons: it pushes the embedding to stay informative when only part of the '
+    'leaf is visible (occlusion by other foliage, hand, or shadow), and it synthesises intermediate '
+    'cases where two disease signatures are co-present on one leaf — a situation that appears in '
+    'practice but is absent from the PlantVillage splits.'
 )
 
 add_figure_placeholder('Figure 3.3',
@@ -1459,12 +1464,13 @@ add_normal_para(
 )
 
 add_normal_para(
-    'Several limitations should be acknowledged. First, although Section 4.5 reports zero-fine-tune '
-    'cross-domain results on PlantDoc, a thorough field-robustness study across diverse geographies, '
-    'crop species, and capture devices remains an important direction. Second, the current '
-    'framework requires class-balanced support sets, which may not always be available in practice. Third, '
-    'while MobileNetV3-Small provides excellent efficiency, extremely resource-constrained devices may '
-    'benefit from further model compression through quantization or pruning.',
+    'Three caveats bound these results. Section 4.5 only probes cross-domain transfer on one '
+    'field-captured dataset (PlantDoc); a full robustness study across geographies, crop species, '
+    'and capture devices is still outstanding. The episodic protocol assumes class-balanced '
+    'support sets with exactly K images per class, which may not be available when a farmer '
+    'photographs an outbreak opportunistically. The 4.5 MB ONNX export is small by server standards '
+    'but could still be shrunk further for the most resource-constrained hardware through '
+    'post-training quantisation or structured pruning.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1478,11 +1484,12 @@ add_next_section(doc, odd_page=True)
 add_chapter_heading(7, 'Conclusion and Future Work')
 
 add_normal_para(
-    'This thesis presented a few-shot learning framework for crop disease classification that achieves '
-    '96.83% accuracy on 5-way 5-shot tasks for novel disease classes never encountered during training. '
-    'By combining prototypical networks with a MobileNetV3-Small backbone, learnable projection head, '
-    'and tailored CutMix augmentation, the framework addresses both the data scarcity challenge in '
-    'agricultural disease detection and the computational constraints of mobile deployment.',
+    'At 96.83 % on 5-way 5-shot evaluation over held-out novel classes — 13.60 percentage points '
+    'above a matched fine-tuning baseline — the prototypical network built on MobileNetV3-Small '
+    'demonstrates that few-shot learning closes most of the data-scarcity gap for crop disease '
+    'classification. The 4.5 MB ONNX export at 1.9 ms mean CPU latency means that result is not '
+    'confined to a workstation: the same model is directly deployable on a smartphone, which was '
+    'the point of the exercise.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 

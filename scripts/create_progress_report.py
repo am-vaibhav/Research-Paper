@@ -222,7 +222,7 @@ info_table = doc.add_table(rows=5, cols=2)
 info_table.alignment = WD_TABLE_ALIGNMENT.CENTER
 
 info_data = [
-    ('Project Title:', 'AI-Powered Early Detection of Crop Diseases\nfrom Smartphone Images Using Few-Shot Learning'),
+    ('Project Title:', 'Artificial Intelligence Based Early Detection of Crop Diseases\nfrom Smartphone Images Using Few-Shot Learning'),
     ('Student Name:', 'Vaibhav Kumar'),
     ('Roll Number:', '25S08RES122'),
     ('Supervisor:', 'Mr. Pawan Kumar Rai\n(Data Scientist, Autodesk)'),

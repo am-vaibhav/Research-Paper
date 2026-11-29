@@ -2,11 +2,12 @@ from docx import Document
 from docx.shared import Pt, Inches, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.section import WD_ORIENT
+from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 import copy
 import os
+import re
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGURES_DIR = os.path.join(PROJECT_ROOT, "figures")
@@ -35,27 +36,134 @@ style.paragraph_format.space_after = Pt(0)
 style.paragraph_format.space_before = Pt(0)
 
 
-def add_page_numbers(doc):
-    for section in doc.sections:
-        footer = section.footer
-        footer.is_linked_to_previous = False
-        p = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(0)
-        p.paragraph_format.space_after = Pt(0)
-        fldChar1 = OxmlElement('w:fldChar')
-        fldChar1.set(qn('w:fldCharType'), 'begin')
-        instrText = OxmlElement('w:instrText')
-        instrText.set(qn('xml:space'), 'preserve')
-        instrText.text = ' PAGE '
-        fldChar2 = OxmlElement('w:fldChar')
-        fldChar2.set(qn('w:fldCharType'), 'end')
-        run = p.add_run()
-        run.font.name = 'Times New Roman'
-        run.font.size = Pt(10)
-        run._r.append(fldChar1)
-        run._r.append(instrText)
-        run._r.append(fldChar2)
+def _set_section_margins(section):
+    section.top_margin = Cm(2.54)
+    section.bottom_margin = Cm(2.54)
+    section.left_margin = Cm(3.81)
+    section.right_margin = Cm(2.54)
+    section.page_width = Cm(21.0)
+    section.page_height = Cm(29.7)
+
+
+def _set_pg_num_type(section, fmt=None, start=None):
+    """Set per-section page-number format via <w:pgNumType>.
+    fmt: 'decimal' | 'upperRoman' | 'lowerRoman' | None (= inherit)
+    start: integer to restart page numbering at, or None.
+    """
+    sectPr = section._sectPr
+    for existing in sectPr.findall(qn('w:pgNumType')):
+        sectPr.remove(existing)
+    elem = OxmlElement('w:pgNumType')
+    if fmt is not None:
+        elem.set(qn('w:fmt'), fmt)
+    if start is not None:
+        elem.set(qn('w:start'), str(start))
+    sectPr.append(elem)
+
+
+def _suppress_footer(section):
+    """Clear the footer so no page number is printed on this section."""
+    footer = section.footer
+    footer.is_linked_to_previous = False
+    for p in list(footer.paragraphs):
+        p._p.getparent().remove(p._p)
+    footer.add_paragraph()
+
+
+def _write_centered_page_field(section):
+    footer = section.footer
+    footer.is_linked_to_previous = False
+    for p in list(footer.paragraphs):
+        p._p.getparent().remove(p._p)
+    p = footer.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+    fldChar1 = OxmlElement('w:fldChar')
+    fldChar1.set(qn('w:fldCharType'), 'begin')
+    instrText = OxmlElement('w:instrText')
+    instrText.set(qn('xml:space'), 'preserve')
+    instrText.text = ' PAGE '
+    fldChar2 = OxmlElement('w:fldChar')
+    fldChar2.set(qn('w:fldCharType'), 'end')
+    run = p.add_run()
+    run.font.name = 'Times New Roman'
+    run.font.size = Pt(10)
+    run._r.append(fldChar1)
+    run._r.append(instrText)
+    run._r.append(fldChar2)
+
+
+def apply_page_number_scheme(doc):
+    """IIT Patna scheme: title page has no number; prefacing pages use Roman
+    numerals (i, ii, ...); body (Chapter 1 onward) uses Arabic starting at 1.
+    Assumes three sections created in order: [title, prefacing, body]."""
+    sections = doc.sections
+    assert len(sections) >= 3, (
+        f"Expected 3 sections (title, prefacing, body); got {len(sections)}"
+    )
+    for s in sections:
+        _set_section_margins(s)
+    _suppress_footer(sections[0])
+    _set_pg_num_type(sections[0], fmt='decimal', start=1)
+    _write_centered_page_field(sections[1])
+    _set_pg_num_type(sections[1], fmt='lowerRoman', start=1)
+    _write_centered_page_field(sections[2])
+    _set_pg_num_type(sections[2], fmt='decimal', start=1)
+
+
+def add_next_section(doc, odd_page=False):
+    """Append a section break. Set odd_page=True to force the next chapter
+    onto an odd-numbered page (double-sided-print requirement)."""
+    new_section = doc.add_section(
+        WD_SECTION.ODD_PAGE if odd_page else WD_SECTION.NEW_PAGE
+    )
+    _set_section_margins(new_section)
+    return new_section
+
+
+_CITE_RE = re.compile(r'\{(\d+(?:\s*,\s*\d+)*(?:\s*-\s*\d+)?)\}')
+
+
+def _add_superscript_cite_run(p, cite_text):
+    r = p.add_run(cite_text)
+    r.font.name = 'Times New Roman'
+    r.font.size = Pt(12)
+    r.font.superscript = True
+
+
+def add_para_with_cites(text, size=12, bold=False, italic=False, space_after=6,
+                        space_before=0, align=WD_ALIGN_PARAGRAPH.JUSTIFY,
+                        first_indent=1.27, line_spacing=1.5):
+    """Like add_normal_para, but renders '{3}' or '{3,5}' or '{6-9}' tokens
+    in the text as a SUPERSCRIPT citation marker (per IIT Patna rule 1.4.1)."""
+    p = doc.add_paragraph()
+    p.alignment = align
+    p.paragraph_format.space_after = Pt(space_after)
+    p.paragraph_format.space_before = Pt(space_before)
+    p.paragraph_format.line_spacing = line_spacing
+    if first_indent:
+        p.paragraph_format.first_line_indent = Cm(first_indent)
+
+    pos = 0
+    for m in _CITE_RE.finditer(text):
+        before = text[pos:m.start()]
+        if before:
+            r = p.add_run(before)
+            r.font.name = 'Times New Roman'
+            r.font.size = Pt(size)
+            r.bold = bold
+            r.italic = italic
+        _add_superscript_cite_run(p, m.group(1).replace(' ', ''))
+        pos = m.end()
+    tail = text[pos:]
+    if tail:
+        r = p.add_run(tail)
+        r.font.name = 'Times New Roman'
+        r.font.size = Pt(size)
+        r.bold = bold
+        r.italic = italic
+    return p
 
 
 def set_cell_shading(cell, color):
@@ -223,9 +331,9 @@ def make_table(headers, rows, caption_text, table_num):
 for _ in range(4):
     doc.add_paragraph()
 
-add_centered_para('AI-POWERED EARLY DETECTION OF CROP DISEASES', 16, True, space_after=6)
-add_centered_para('FROM SMARTPHONE IMAGES USING', 16, True, space_after=6)
-add_centered_para('FEW-SHOT LEARNING', 16, True, space_after=36)
+add_centered_para('ARTIFICIAL INTELLIGENCE BASED EARLY DETECTION', 16, True, space_after=6)
+add_centered_para('OF CROP DISEASES FROM SMARTPHONE IMAGES', 16, True, space_after=6)
+add_centered_para('USING FEW-SHOT LEARNING', 16, True, space_after=36)
 
 add_centered_para('A Thesis', 14, False, space_after=6)
 add_centered_para('Presented to', 14, False, space_after=6)
@@ -253,7 +361,9 @@ r2 = p2.add_run('All Rights Reserved')
 r2.font.name = 'Times New Roman'
 r2.font.size = Pt(10)
 
-doc.add_page_break()
+# --- end of title page (section 0, no page number) ---
+add_next_section(doc)
+# --- start of prefacing matter (section 1, Roman numerals) ---
 
 
 # ================================================================
@@ -297,20 +407,50 @@ doc.add_page_break()
 
 
 # ================================================================
+# ACKNOWLEDGEMENTS (per IIT Patna template: before Certificate)
+# First Roman-numbered page.
+# ================================================================
+
+add_centered_para('ACKNOWLEDGEMENTS', 14, True, space_after=24, space_before=36)
+
+add_normal_para(
+    'I wish to express my sincere gratitude to my supervisor, Mr. Pawan Kumar Rai, Data Scientist at Autodesk, '
+    'for his invaluable guidance, constant encouragement, and expert supervision throughout this research work. '
+    'His insights into artificial intelligence and practical deployment were instrumental in shaping this thesis.',
+    12, False, False, 12, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+)
+
+add_normal_para(
+    'I would like to thank the faculty members of the Department of Computer Science and Engineering, '
+    'Indian Institute of Technology Patna, for providing a stimulating academic environment and '
+    'the necessary computational resources for this research.',
+    12, False, False, 12, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+)
+
+add_normal_para(
+    'I am grateful to my family and friends for their unwavering support and encouragement '
+    'throughout my academic journey.',
+    12, False, False, 12, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+)
+
+doc.add_page_break()
+
+
+# ================================================================
 # CERTIFICATE
 # ================================================================
 
 add_centered_para('CERTIFICATE', 14, True, space_after=24, space_before=36)
 
 add_normal_para(
-    'This is to certify that the thesis entitled "AI-POWERED EARLY DETECTION OF CROP DISEASES FROM SMARTPHONE IMAGES USING FEW-SHOT LEARNING", '
+    'This is to certify that the thesis entitled "ARTIFICIAL INTELLIGENCE BASED EARLY DETECTION OF CROP DISEASES FROM SMARTPHONE IMAGES USING FEW-SHOT LEARNING", '
     'submitted by VAIBHAV KUMAR (Roll No. 25S08RES122) to Indian Institute of Technology Patna, '
     'is a record of bonafide research work under my supervision and I consider it worthy of '
     'consideration for the degree of Master of Technology of this Institute. This work or a '
     'part has not been submitted to any university/institution for the award of degree/diploma. '
     'The thesis is free from plagiarized material.',
-    12, False, False, 36
-)
+    12, False, False, 36, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, None,
+).paragraph_format.line_spacing = 1.0
 
 for _ in range(3):
     doc.add_paragraph()
@@ -349,7 +489,7 @@ doc.add_page_break()
 
 add_centered_para('DECLARATION', 14, True, space_after=24, space_before=36)
 
-add_normal_para('I certify that', 12, False, False, 12)
+add_normal_para('I certify that', 12, False, False, 12).paragraph_format.line_spacing = 1.0
 
 declarations = [
     'The work contained in this thesis is original and has been done by myself under the general supervision of my supervisor.',
@@ -360,7 +500,7 @@ declarations = [
 ]
 
 for i, d in enumerate(declarations):
-    add_normal_para(f'{chr(97+i)}. {d}', 12, False, False, 12)
+    add_normal_para(f'{chr(97+i)}. {d}', 12, False, False, 12).paragraph_format.line_spacing = 1.0
 
 for _ in range(4):
     doc.add_paragraph()
@@ -389,35 +529,6 @@ p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
 r = p.add_run('Date: May 2026')
 r.font.name = 'Times New Roman'; r.font.size = Pt(12)
-
-doc.add_page_break()
-
-
-# ================================================================
-# ACKNOWLEDGEMENTS (first page with Roman numeral)
-# ================================================================
-
-add_centered_para('ACKNOWLEDGEMENTS', 14, True, space_after=24, space_before=36)
-
-add_normal_para(
-    'I wish to express my sincere gratitude to my supervisor, Mr. Pawan Kumar Rai, Data Scientist at Autodesk, '
-    'for his invaluable guidance, constant encouragement, and expert supervision throughout this research work. '
-    'His insights into artificial intelligence and practical deployment were instrumental in shaping this thesis.',
-    12, False, False, 12, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
-)
-
-add_normal_para(
-    'I would like to thank the faculty members of the Department of Computer Science and Engineering, '
-    'Indian Institute of Technology Patna, for providing a stimulating academic environment and '
-    'the necessary computational resources for this research.',
-    12, False, False, 12, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
-)
-
-add_normal_para(
-    'I am grateful to my family and friends for their unwavering support and encouragement '
-    'throughout my academic journey.',
-    12, False, False, 12, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
-)
 
 doc.add_page_break()
 
@@ -598,7 +709,7 @@ abstract_text = (
     'While deep learning has shown promise in automated disease detection from leaf images, '
     'conventional approaches require thousands of labeled training images per disease class, '
     'rendering them impractical for rare or emerging diseases. This thesis presents a few-shot '
-    'learning framework for crop disease classification that achieves 95.45% accuracy on 5-way'
+    'learning framework for crop disease classification that achieves 95.45% accuracy on 5-way '
     '5-shot classification tasks for novel disease classes never encountered during training. '
     'The proposed approach combines prototypical networks with a lightweight MobileNetV3-Small '
     'backbone and a learnable projection head, specifically designed for deployment on resource-constrained '
@@ -614,27 +725,30 @@ p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 r = p.add_run(abstract_text)
 r.font.name = 'Times New Roman'; r.font.size = Pt(12)
-p.paragraph_format.line_spacing = 1.5
+p.paragraph_format.line_spacing = 1.0
 p.paragraph_format.space_after = Pt(18)
 
 add_normal_para(
     'Keywords: Few-shot learning, prototypical networks, crop disease detection, meta-learning, '
     'MobileNetV3, precision agriculture, computer vision, edge deployment',
     12, False, True, 18
-)
+).paragraph_format.line_spacing = 1.0
 
 for _ in range(3):
     doc.add_paragraph()
 
 p = doc.add_paragraph()
-r = p.add_run('Student: Vaibhav Kumar (25S08RES122)')
-r.font.name = 'Times New Roman'; r.font.size = Pt(12)
+r = p.add_run('Vaibhav Kumar (Roll No. 25S08RES122)')
+r.font.name = 'Times New Roman'; r.font.size = Pt(12); r.bold = True
+p.paragraph_format.line_spacing = 1.0
 
 p = doc.add_paragraph()
 r = p.add_run('Supervisor: Mr. Pawan Kumar Rai')
 r.font.name = 'Times New Roman'; r.font.size = Pt(12)
+p.paragraph_format.line_spacing = 1.0
 
-doc.add_page_break()
+# --- end of prefacing matter (section 1, Roman); body starts (Arabic) ---
+add_next_section(doc, odd_page=True)
 
 
 # ================================================================
@@ -710,7 +824,7 @@ add_normal_para(
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
-doc.add_page_break()
+add_next_section(doc, odd_page=True)
 
 
 # ================================================================
@@ -721,23 +835,21 @@ add_chapter_heading(2, 'Literature Review')
 
 add_section_heading('2.1', 'Deep Learning for Crop Disease Detection')
 
-add_normal_para(
+add_para_with_cites(
     'The application of deep learning to automated plant disease identification has seen rapid growth since the '
-    'seminal work of Mohanty et al., who demonstrated that convolutional neural networks could classify 26 diseases '
-    'across 14 crop species with 99.35% accuracy on the PlantVillage dataset. Subsequent studies by Ferentinos '
+    'seminal work of Mohanty et al.{1}, who demonstrated that convolutional neural networks could classify 26 diseases '
+    'across 14 crop species with 99.35% accuracy on the PlantVillage dataset. Subsequent studies by Ferentinos{5} '
     'extended this work to 58 disease classes, achieving 99.53% accuracy using VGG and AlexNet architectures. '
-    'Too et al. conducted a comparative study showing that DenseNet-121 outperformed VGG-16, Inception-V4, and '
-    'ResNet-152, achieving 99.75% accuracy with fewer parameters due to feature reuse.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'Too et al.{6} conducted a comparative study showing that DenseNet-121 outperformed VGG-16, Inception-V4, and '
+    'ResNet-152, achieving 99.75% accuracy with fewer parameters due to feature reuse.'
 )
 
-add_normal_para(
+add_para_with_cites(
     'Despite these impressive benchmark results, several studies have highlighted the significant gap between '
-    'laboratory and field performance. Barbedo noted that models trained on PlantVillage\'s controlled laboratory '
+    'laboratory and field performance. Barbedo{7} noted that models trained on PlantVillage\'s controlled laboratory '
     'images exhibit substantial accuracy degradation when applied to field-captured images with complex backgrounds, '
-    'varying illumination, and multiple pathologies. The PlantDoc dataset by Singh et al. was specifically created '
-    'to address this gap, providing field-captured images that better represent real-world deployment conditions.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'varying illumination, and multiple pathologies. The PlantDoc dataset by Singh et al.{8} was specifically created '
+    'to address this gap, providing field-captured images that better represent real-world deployment conditions.'
 )
 
 add_normal_para(
@@ -757,23 +869,21 @@ add_normal_para(
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
-add_normal_para(
+add_para_with_cites(
     'Metric-based methods learn an embedding space where classification is performed by comparing distances '
-    'between samples. Siamese Networks, introduced by Koch et al., learn a similarity function between pairs '
-    'of images. Matching Networks proposed by Vinyals et al. use an attention mechanism over support examples. '
-    'Prototypical Networks by Snell et al. classify queries by proximity to class prototypes computed as means '
-    'in embedding space. Relation Networks by Sung et al. learn a deep distance function rather than using a '
-    'fixed metric.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'between samples. Siamese Networks, introduced by Koch et al.{9}, learn a similarity function between pairs '
+    'of images. Matching Networks proposed by Vinyals et al.{10} use an attention mechanism over support examples. '
+    'Prototypical Networks by Snell et al.{2} classify queries by proximity to class prototypes computed as means '
+    'in embedding space. Relation Networks by Sung et al.{12} learn a deep distance function rather than using a '
+    'fixed metric.'
 )
 
-add_normal_para(
+add_para_with_cites(
     'Optimization-based methods learn initialization parameters that enable rapid adaptation to new tasks '
-    'through gradient descent. Model-Agnostic Meta-Learning (MAML), proposed by Finn et al., is the most '
+    'through gradient descent. Model-Agnostic Meta-Learning (MAML), proposed by Finn et al.{11}, is the most '
     'prominent approach in this category. While MAML and its variants achieve strong results, they incur '
     'significant computational overhead due to second-order gradient computation and require careful '
-    'hyperparameter tuning.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'hyperparameter tuning.'
 )
 
 add_normal_para(
@@ -785,14 +895,13 @@ add_normal_para(
 
 add_section_heading('2.3', 'Few-Shot Learning in Agriculture')
 
-add_normal_para(
+add_para_with_cites(
     'The application of few-shot learning to agricultural image classification remains relatively underexplored. '
-    'Li et al. applied MAML to plant disease recognition and reported improvements over standard fine-tuning '
-    'with limited data. Argueso et al. demonstrated that prototypical networks outperformed conventional '
-    'classifiers in scenarios with fewer than 20 images per class. Nuthalapati and Tunga introduced a '
+    'Li et al.{13} applied MAML to plant disease recognition and reported improvements over standard fine-tuning '
+    'with limited data. Argueso et al.{14} demonstrated that prototypical networks outperformed conventional '
+    'classifiers in scenarios with fewer than 20 images per class. Nuthalapati and Tunga{15} introduced a '
     'multi-domain few-shot benchmark for agricultural applications, highlighting the need for domain-specific '
-    'evaluation protocols.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'evaluation protocols.'
 )
 
 add_normal_para(
@@ -803,7 +912,7 @@ add_normal_para(
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
-doc.add_page_break()
+add_next_section(doc, odd_page=True)
 
 
 # ================================================================
@@ -839,14 +948,13 @@ add_normal_para(
 
 add_section_heading('3.2', 'Feature Extraction Backbone')
 
-add_normal_para(
-    'We employ MobileNetV3-Small as the feature extraction backbone, motivated by two considerations. '
+add_para_with_cites(
+    'We employ MobileNetV3-Small{3} as the feature extraction backbone, motivated by two considerations. '
     'First, MobileNetV3 achieves competitive accuracy on ImageNet while maintaining a small parameter '
     'footprint through depthwise separable convolutions, squeeze-and-excitation modules, and hardware-aware '
     'neural architecture search. Second, its computational efficiency enables real-time inference on mobile '
     'devices, which is essential for our target deployment scenario of smartphone-based disease detection '
-    'in agricultural fields.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'in agricultural fields.'
 )
 
 add_normal_para(
@@ -859,13 +967,12 @@ add_normal_para(
 
 add_section_heading('3.3', 'Prototypical Network Architecture')
 
-add_normal_para(
-    'Our architecture extends the standard prototypical network with a learnable projection head. '
+add_para_with_cites(
+    'Our architecture extends the standard prototypical network{2} with a learnable projection head. '
     'Given the backbone feature extractor f_θ with parameters θ and a projection network g_φ '
     'with parameters φ, the embedding of an image x is computed as z = g_φ(f_θ(x)). '
     'The projection head consists of two linear layers with batch normalization and ReLU activation, '
-    'mapping the 576-dimensional backbone features to a 128-dimensional embedding space.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'mapping the 576-dimensional backbone features to a 128-dimensional embedding space.'
 )
 
 add_figure_placeholder('Figure 3.1',
@@ -934,20 +1041,19 @@ add_normal_para(
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
-add_normal_para(
-    'Additionally, we employ CutMix augmentation during training. CutMix generates new training samples '
+add_para_with_cites(
+    'Additionally, we employ CutMix augmentation{4} during training. CutMix generates new training samples '
     'by cutting a rectangular patch from one image and pasting it onto another, with labels mixed '
     'proportionally to the patch area. For few-shot learning, CutMix is particularly valuable as it '
     'forces the model to learn from partial disease features, mimicking real-world scenarios where '
-    'symptoms may be partially occluded or where multiple conditions coexist on a single leaf.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'symptoms may be partially occluded or where multiple conditions coexist on a single leaf.'
 )
 
 add_figure_placeholder('Figure 3.3',
     'CutMix augmentation applied to crop disease images showing patch mixing and label blending',
     'cutmix_demo.png')
 
-doc.add_page_break()
+add_next_section(doc, odd_page=True)
 
 
 # ================================================================
@@ -958,22 +1064,20 @@ add_chapter_heading(4, 'Experiments and Results')
 
 add_section_heading('4.1', 'Dataset')
 
-add_normal_para(
-    'We conduct experiments on the PlantVillage dataset, the most widely used benchmark for crop disease '
+add_para_with_cites(
+    'We conduct experiments on the PlantVillage dataset{1,19}, the most widely used benchmark for crop disease '
     'classification. The dataset contains 54,305 images of healthy and diseased plant leaves across '
     '38 categories spanning 14 crop species. Images were captured under controlled laboratory conditions '
-    'with uniform backgrounds and consistent lighting.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'with uniform backgrounds and consistent lighting.'
 )
 
-add_normal_para(
+add_para_with_cites(
     'To validate practical applicability beyond laboratory conditions, we additionally evaluate '
-    'cross-dataset generalisation on the PlantDoc dataset (Singh et al., 2020), which contains '
+    'cross-dataset generalisation on the PlantDoc dataset{8}, which contains '
     '2,598 field-captured images across 27 crop-disease categories. PlantDoc images exhibit '
     'complex backgrounds, varying illumination, and multiple leaves per image, making it a '
     'realistic proxy for smartphone-based field deployment. Cross-domain results are reported '
-    'in Section 4.5.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'in Section 4.5.'
 )
 
 add_figure_placeholder('Figure 4.1',
@@ -1124,7 +1228,7 @@ add_normal_para(
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
-doc.add_page_break()
+add_next_section(doc, odd_page=True)
 
 
 # ================================================================
@@ -1184,12 +1288,11 @@ add_normal_para(
 
 add_section_heading('5.2', 'Interpretability Analysis')
 
-add_normal_para(
-    'We employ Gradient-weighted Class Activation Mapping (GradCAM) to visualize which image regions '
+add_para_with_cites(
+    'We employ Gradient-weighted Class Activation Mapping (GradCAM){16} to visualize which image regions '
     'contribute most to the model\'s classification decisions. GradCAM computes the gradient of the '
     'predicted class score with respect to the final convolutional feature map, producing a heatmap '
-    'highlighting discriminative regions.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'highlighting discriminative regions.'
 )
 
 add_normal_para(
@@ -1213,13 +1316,12 @@ add_figure_placeholder('Figure 5.1',
 
 add_section_heading('5.3', 'Embedding Space Analysis')
 
-add_normal_para(
-    'We visualize the learned embedding space using t-SNE dimensionality reduction applied to embeddings '
+add_para_with_cites(
+    'We visualize the learned embedding space using t-SNE{20} dimensionality reduction applied to embeddings '
     'from novel class images. The visualization shows well-separated clusters for each disease class, '
     'indicating that the model learns discriminative representations even for classes never encountered '
     'during training. Inter-cluster distances correlate with visual similarity between diseases, '
-    'suggesting that the learned metric space captures meaningful disease taxonomy.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'suggesting that the learned metric space captures meaningful disease taxonomy.'
 )
 
 add_figure_placeholder('Figure 5.2',
@@ -1256,7 +1358,7 @@ add_normal_para(
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
-doc.add_page_break()
+add_next_section(doc, odd_page=True)
 
 
 # ================================================================
@@ -1303,7 +1405,7 @@ add_normal_para(
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
-doc.add_page_break()
+add_next_section(doc, odd_page=True)
 
 
 # ================================================================
@@ -1348,44 +1450,127 @@ doc.add_page_break()
 
 add_centered_para('REFERENCES', 14, True, space_after=24, space_before=36)
 
+# Reference format per IIT Patna manual (p.35): numerical list, surname-first,
+# abbreviated journal in italics, year in bold, volume, start page.
+# Each tuple: (authors, title, journal_italic, year_bold, trailing)
 references = [
-    'S. P. Mohanty, D. P. Hughes, and M. Salathé, "Using deep learning for image-based plant disease detection," Frontiers in Plant Science, vol. 7, p. 1419, 2016.',
-    'J. Snell, K. Swersky, and R. Zemel, "Prototypical networks for few-shot learning," Advances in Neural Information Processing Systems, vol. 30, 2017.',
-    'A. Howard et al., "Searching for MobileNetV3," in Proc. IEEE/CVF International Conference on Computer Vision (ICCV), pp. 1314–1324, 2019.',
-    'S. Yun, D. Han, S. Chun, S. J. Oh, Y. Yoo, and J. Choe, "CutMix: Regularization strategy to train strong classifiers with localizable features," in Proc. IEEE/CVF ICCV, pp. 6023–6032, 2019.',
-    'K. P. Ferentinos, "Deep learning models for plant disease detection and diagnosis," Computers and Electronics in Agriculture, vol. 145, pp. 311–318, 2018.',
-    'E. C. Too, L. Yujian, S. Njuki, and L. Yingchun, "A comparative study of fine-tuning deep learning models for plant disease identification," Computers and Electronics in Agriculture, vol. 161, pp. 272–279, 2019.',
-    'J. G. A. Barbedo, "Plant disease identification from individual lesions and spots using deep learning," Biosystems Engineering, vol. 180, pp. 96–107, 2019.',
-    'D. Singh, N. Jain, P. Jain, P. Kayal, S. Kumawat, and N. Batra, "PlantDoc: A dataset for visual plant disease detection," in Proc. ACM India Joint International Conference on Data Science and Management of Data, pp. 249–253, 2020.',
-    'G. Koch, R. Zemel, and R. Salakhutdinov, "Siamese neural networks for one-shot image recognition," in ICML Deep Learning Workshop, 2015.',
-    'O. Vinyals, C. Blundell, T. Lillicrap, K. Kavukcuoglu, and D. Wierstra, "Matching networks for one shot learning," Advances in Neural Information Processing Systems, vol. 29, 2016.',
-    'C. Finn, P. Abbeel, and S. Levine, "Model-agnostic meta-learning for fast adaptation of deep networks," in Proc. International Conference on Machine Learning (ICML), pp. 1126–1135, 2017.',
-    'F. Sung, Y. Yang, L. Zhang, T. Xiang, P. H. Torr, and T. M. Hospedales, "Learning to compare: Relation network for few-shot learning," in Proc. IEEE/CVF CVPR, pp. 1199–1208, 2018.',
-    'Y. Li, J. Yang, J. Song, L. Cao, J. Luo, and L. J. Li, "Learning from few samples: A survey," arXiv preprint arXiv:2007.15484, 2020.',
-    'C. T. Argueso et al., "Few-shot learning approach for plant disease classification using images taken in the field," Computers and Electronics in Agriculture, vol. 175, p. 105542, 2020.',
-    'S. V. Nuthalapati and A. Tunga, "Multi-domain few-shot learning and dataset for agricultural applications," in Proc. IEEE/CVF CVPR Workshops, 2021.',
-    'R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, and D. Batra, "Grad-CAM: Visual explanations from deep networks via gradient-based localization," International Journal of Computer Vision, vol. 128, pp. 336–359, 2020.',
-    'K. He, X. Zhang, S. Ren, and J. Sun, "Deep residual learning for image recognition," in Proc. IEEE/CVF CVPR, pp. 770–778, 2016.',
-    'M. Tan and Q. Le, "EfficientNet: Rethinking model scaling for convolutional neural networks," in Proc. International Conference on Machine Learning (ICML), pp. 6105–6114, 2019.',
-    'D. P. Hughes and M. Salathé, "An open access repository of images on plant health to enable the development of mobile disease diagnostics," arXiv preprint arXiv:1511.08060, 2015.',
-    'L. van der Maaten and G. Hinton, "Visualizing data using t-SNE," Journal of Machine Learning Research, vol. 9, pp. 2579–2605, 2008.',
+    ('Mohanty, S. P.; Hughes, D. P.; Salathé, M.',
+     'Using deep learning for image-based plant disease detection.',
+     'Front. Plant Sci.', '2016', '7, 1419.'),
+    ('Snell, J.; Swersky, K.; Zemel, R.',
+     'Prototypical networks for few-shot learning.',
+     'Adv. Neural Inf. Process. Syst.', '2017', '30, 4077–4087.'),
+    ('Howard, A.; Sandler, M.; Chu, G.; Chen, L.-C.; Chen, B.; Tan, M.; Wang, W.; Zhu, Y.; Pang, R.; Vasudevan, V.; Le, Q. V.; Adam, H.',
+     'Searching for MobileNetV3.',
+     'Proc. IEEE Int. Conf. Comput. Vis.', '2019', '1314–1324.'),
+    ('Yun, S.; Han, D.; Chun, S.; Oh, S. J.; Yoo, Y.; Choe, J.',
+     'CutMix: Regularization strategy to train strong classifiers with localizable features.',
+     'Proc. IEEE Int. Conf. Comput. Vis.', '2019', '6023–6032.'),
+    ('Ferentinos, K. P.',
+     'Deep learning models for plant disease detection and diagnosis.',
+     'Comput. Electron. Agric.', '2018', '145, 311–318.'),
+    ('Too, E. C.; Yujian, L.; Njuki, S.; Yingchun, L.',
+     'A comparative study of fine-tuning deep learning models for plant disease identification.',
+     'Comput. Electron. Agric.', '2019', '161, 272–279.'),
+    ('Barbedo, J. G. A.',
+     'Plant disease identification from individual lesions and spots using deep learning.',
+     'Biosyst. Eng.', '2019', '180, 96–107.'),
+    ('Singh, D.; Jain, N.; Jain, P.; Kayal, P.; Kumawat, S.; Batra, N.',
+     'PlantDoc: A dataset for visual plant disease detection.',
+     'Proc. ACM India Joint Int. Conf. Data Sci. Manag. Data', '2020', '249–253.'),
+    ('Koch, G.; Zemel, R.; Salakhutdinov, R.',
+     'Siamese neural networks for one-shot image recognition.',
+     'ICML Deep Learning Workshop', '2015', '1–8.'),
+    ('Vinyals, O.; Blundell, C.; Lillicrap, T.; Kavukcuoglu, K.; Wierstra, D.',
+     'Matching networks for one shot learning.',
+     'Adv. Neural Inf. Process. Syst.', '2016', '29, 3630–3638.'),
+    ('Finn, C.; Abbeel, P.; Levine, S.',
+     'Model-agnostic meta-learning for fast adaptation of deep networks.',
+     'Proc. Int. Conf. Mach. Learn.', '2017', '1126–1135.'),
+    ('Sung, F.; Yang, Y.; Zhang, L.; Xiang, T.; Torr, P. H.; Hospedales, T. M.',
+     'Learning to compare: Relation network for few-shot learning.',
+     'Proc. IEEE Conf. Comput. Vis. Pattern Recognit.', '2018', '1199–1208.'),
+    ('Li, Y.; Yang, J.; Song, J.; Cao, L.; Luo, J.; Li, L. J.',
+     'Learning from few samples: A survey.',
+     'arXiv', '2020', 'arXiv:2007.15484.'),
+    ('Argueso, D.; Picon, A.; Irusta, U.; Medela, A.; San-Emeterio, M. G.; Bereciartua, A.; Alvarez-Gila, A.',
+     'Few-shot learning approach for plant disease classification using images taken in the field.',
+     'Comput. Electron. Agric.', '2020', '175, 105542.'),
+    ('Nuthalapati, S. V.; Tunga, A.',
+     'Multi-domain few-shot learning and dataset for agricultural applications.',
+     'Proc. IEEE Int. Conf. Comput. Vis. Workshops', '2021', '1399–1408.'),
+    ('Selvaraju, R. R.; Cogswell, M.; Das, A.; Vedantam, R.; Parikh, D.; Batra, D.',
+     'Grad-CAM: Visual explanations from deep networks via gradient-based localization.',
+     'Int. J. Comput. Vis.', '2020', '128, 336–359.'),
+    ('He, K.; Zhang, X.; Ren, S.; Sun, J.',
+     'Deep residual learning for image recognition.',
+     'Proc. IEEE Conf. Comput. Vis. Pattern Recognit.', '2016', '770–778.'),
+    ('Tan, M.; Le, Q.',
+     'EfficientNet: Rethinking model scaling for convolutional neural networks.',
+     'Proc. Int. Conf. Mach. Learn.', '2019', '6105–6114.'),
+    ('Hughes, D. P.; Salathé, M.',
+     'An open access repository of images on plant health to enable the development of mobile disease diagnostics.',
+     'arXiv', '2015', 'arXiv:1511.08060.'),
+    ('van der Maaten, L.; Hinton, G.',
+     'Visualizing data using t-SNE.',
+     'J. Mach. Learn. Res.', '2008', '9, 2579–2605.'),
 ]
 
-for i, ref in enumerate(references):
+for i, (authors, title, journal, year, tail) in enumerate(references, start=1):
     p = doc.add_paragraph()
-    r = p.add_run(f'[{i+1}] {ref}')
-    r.font.name = 'Times New Roman'
-    r.font.size = Pt(11)
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     p.paragraph_format.space_after = Pt(8)
     p.paragraph_format.line_spacing = 1.0
-    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.left_indent = Cm(1.0)
+    p.paragraph_format.first_line_indent = Cm(-1.0)
+
+    def _run(text, *, italic=False, bold=False):
+        r = p.add_run(text)
+        r.font.name = 'Times New Roman'
+        r.font.size = Pt(11)
+        r.italic = italic
+        r.bold = bold
+        return r
+
+    _run(f'({i})  ')
+    _run(f'{authors} {title} ')
+    _run(journal, italic=True)
+    _run(' ')
+    _run(year, bold=True)
+    _run(f', {tail}')
+
+
+# ================================================================
+# LIST OF PUBLICATIONS from M. Tech research work (template p.36)
+# ================================================================
+
+add_next_section(doc, odd_page=True)
+
+add_centered_para('LIST OF PUBLICATIONS FROM M. TECH. RESEARCH WORK',
+                  14, True, space_after=24, space_before=36)
+
+add_normal_para('• Papers Published in Peer-Reviewed Journals', 12, True, False, 6)
+add_normal_para('None at the time of thesis submission.', 12, False, True, 18, 0,
+                WD_ALIGN_PARAGRAPH.LEFT, 1.0)
+
+add_normal_para('• Papers Published in Conferences', 12, True, False, 6)
+add_normal_para('None at the time of thesis submission.', 12, False, True, 18, 0,
+                WD_ALIGN_PARAGRAPH.LEFT, 1.0)
+
+add_normal_para('• Book Chapters', 12, True, False, 6)
+add_normal_para('None at the time of thesis submission.', 12, False, True, 18, 0,
+                WD_ALIGN_PARAGRAPH.LEFT, 1.0)
+
+add_normal_para('• Patents', 12, True, False, 6)
+add_normal_para('None at the time of thesis submission.', 12, False, True, 18, 0,
+                WD_ALIGN_PARAGRAPH.LEFT, 1.0)
 
 
 # ================================================================
 # SAVE
 # ================================================================
 
-add_page_numbers(doc)
+apply_page_number_scheme(doc)
 
 import os
 output = '/home/vaibhav/DEV/Research Paper/doc/Research_Paper_Crop_Disease_FewShot.docx'

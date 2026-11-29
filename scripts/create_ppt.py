@@ -96,7 +96,7 @@ add_rrect(s, Inches(4.7), Inches(0.5), Inches(2.8), Inches(0.55), ACCENT_GREEN)
 tb(s, Inches(4.8), Inches(0.52), Inches(2.6), Inches(0.5), "Semester 3 | Progress Report", 14, WHITE, True, PP_ALIGN.CENTER)
 
 tb(s, Inches(0.6), Inches(1.8), Inches(12), Inches(1.5),
-   "AI-Powered Early Detection of Crop Diseases", 40, WHITE, True, font='Calibri Light')
+   "Artificial Intelligence Based Early Detection of Crop Diseases", 40, WHITE, True, font='Calibri Light')
 tb(s, Inches(0.6), Inches(3.0), Inches(12), Inches(1.0),
    "from Smartphone Images Using Few-Shot Learning", 34, LIGHT_BLUE, False, font='Calibri Light')
 

@@ -20,7 +20,7 @@ ax.axis("off")
 
 blocks = [
     (0.3, 1.0, 1.9, 2.0, "Input image\n224×224×3", "#D5E8F7"),
-    (2.6, 1.0, 2.4, 2.0, "MobileNetV3-Small\nbackbone  f_θ\n(2.5M params)", "#B3D4F0"),
+    (2.6, 1.0, 2.4, 2.0, "MobileNetV3-Small\nbackbone  f_θ\n(0.93M params)", "#B3D4F0"),
     (5.4, 1.0, 2.2, 2.0, "Projection head  g_φ\nLinear 576→256\nBN · ReLU · Linear 256→128", "#8FBFE8"),
     (8.0, 1.0, 2.6, 2.0, "Prototype matching\np_c = mean(z_support)\nargmin ‖ z_q − p_c ‖²", "#66AADD"),
 ]

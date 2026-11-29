@@ -1,6 +1,6 @@
 from docx import Document
 from docx.shared import Pt, Inches, Cm, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.oxml.ns import qn
@@ -446,8 +446,8 @@ add_normal_para(
     'This is to certify that the thesis entitled "ARTIFICIAL INTELLIGENCE BASED EARLY DETECTION OF CROP DISEASES FROM SMARTPHONE IMAGES USING FEW-SHOT LEARNING", '
     'submitted by VAIBHAV KUMAR (Roll No. 25S08RES122) to Indian Institute of Technology Patna, '
     'is a record of bonafide research work under my supervision and I consider it worthy of '
-    'consideration for the degree of Master of Technology of this Institute. This work or a '
-    'part has not been submitted to any university/institution for the award of degree/diploma. '
+    'consideration for the degree of Master of Technology of this Institute. This work, or a '
+    'part of it, has not been submitted to any university/institution for the award of degree/diploma. '
     'The thesis is free from plagiarized material.',
     12, False, False, 36, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, None,
 ).paragraph_format.line_spacing = 1.0
@@ -553,48 +553,61 @@ doc.add_page_break()
 
 add_centered_para('TABLE OF CONTENTS', 14, True, space_after=24, space_before=36)
 
+# "Page" header row
+_hdr = doc.add_paragraph()
+_hdr.paragraph_format.space_after = Pt(6)
+_hdr.paragraph_format.line_spacing = 1.0
+_hdr.paragraph_format.tab_stops.add_tab_stop(Inches(6.0), WD_TAB_ALIGNMENT.RIGHT)
+_hdr_r = _hdr.add_run('\tPage')
+_hdr_r.font.name = 'Times New Roman'; _hdr_r.font.size = Pt(12); _hdr_r.bold = True
+
+# TOC entries: (label, page-number-string, bold)
 toc_entries = [
-    ('ACKNOWLEDGEMENTS', '', False),
-    ('LIST OF TABLES', '', False),
-    ('LIST OF FIGURES', '', False),
-    ('LIST OF SYMBOLS AND ABBREVIATIONS', '', False),
-    ('ABSTRACT', '', False),
+    ('ACKNOWLEDGEMENTS', 'ii', False),
+    ('LIST OF TABLES', 'vii', False),
+    ('LIST OF FIGURES', 'viii', False),
+    ('LIST OF SYMBOLS AND ABBREVIATIONS', 'ix', False),
+    ('ABSTRACT', 'x', False),
     ('', '', False),
-    ('CHAPTER 1: INTRODUCTION', '', True),
-    ('    1.1  Background and Motivation', '', False),
-    ('    1.2  Problem Statement', '', False),
-    ('    1.3  Contributions', '', False),
-    ('    1.4  Organization of the Thesis', '', False),
+    ('CHAPTER 1: INTRODUCTION', '1', True),
+    ('    1.1  Background and Motivation', '1', False),
+    ('    1.2  Problem Statement', '1', False),
+    ('    1.3  Contributions', '2', False),
+    ('    1.4  Organization of the Thesis', '2', False),
     ('', '', False),
-    ('CHAPTER 2: LITERATURE REVIEW', '', True),
-    ('    2.1  Deep Learning for Crop Disease Detection', '', False),
-    ('    2.2  Few-Shot Learning', '', False),
-    ('    2.3  Few-Shot Learning in Agriculture', '', False),
+    ('CHAPTER 2: LITERATURE REVIEW', '3', True),
+    ('    2.1  Deep Learning for Crop Disease Detection', '3', False),
+    ('    2.2  Few-Shot Learning', '3', False),
+    ('    2.3  Few-Shot Learning in Agriculture', '4', False),
     ('', '', False),
-    ('CHAPTER 3: PROPOSED METHODOLOGY', '', True),
-    ('    3.1  Problem Formulation', '', False),
-    ('    3.2  Feature Extraction Backbone', '', False),
-    ('    3.3  Prototypical Network Architecture', '', False),
-    ('    3.4  Episodic Training', '', False),
-    ('    3.5  Data Augmentation Strategy', '', False),
+    ('CHAPTER 3: PROPOSED METHODOLOGY', '5', True),
+    ('    3.1  Problem Formulation', '5', False),
+    ('    3.2  Feature Extraction Backbone', '5', False),
+    ('    3.3  Prototypical Network Architecture', '6', False),
+    ('    3.4  Episodic Training', '7', False),
+    ('    3.5  Data Augmentation Strategy', '8', False),
     ('', '', False),
-    ('CHAPTER 4: EXPERIMENTS AND RESULTS', '', True),
-    ('    4.1  Dataset', '', False),
-    ('    4.2  Experimental Setup', '', False),
-    ('    4.3  Baseline Methods', '', False),
-    ('    4.4  Results', '', False),
+    ('CHAPTER 4: EXPERIMENTS AND RESULTS', '9', True),
+    ('    4.1  Dataset', '9', False),
+    ('    4.2  Experimental Setup', '11', False),
+    ('    4.3  Baseline Methods', '12', False),
+    ('    4.4  Results', '12', False),
+    ('        4.4.1  Few-Shot Classification on Novel Classes', '12', False),
+    ('        4.4.2  Impact of Number of Shots', '13', False),
+    ('    4.5  Cross-Domain Evaluation on PlantDoc', '14', False),
     ('', '', False),
-    ('CHAPTER 5: ABLATION STUDIES AND ANALYSIS', '', True),
-    ('    5.1  Component Analysis', '', False),
-    ('    5.2  Interpretability Analysis', '', False),
-    ('    5.3  Embedding Space Analysis', '', False),
-    ('    5.4  Deployment Analysis', '', False),
+    ('CHAPTER 5: ABLATION STUDIES AND ANALYSIS', '15', True),
+    ('    5.1  Component Analysis', '15', False),
+    ('    5.2  Interpretability Analysis', '16', False),
+    ('    5.3  Embedding Space Analysis', '17', False),
+    ('    5.4  Deployment Analysis', '19', False),
     ('', '', False),
-    ('CHAPTER 6: DISCUSSION', '', True),
+    ('CHAPTER 6: DISCUSSION', '21', True),
     ('', '', False),
-    ('CHAPTER 7: CONCLUSION AND FUTURE WORK', '', True),
+    ('CHAPTER 7: CONCLUSION AND FUTURE WORK', '23', True),
     ('', '', False),
-    ('REFERENCES', '', True),
+    ('REFERENCES', '24', True),
+    ('LIST OF PUBLICATIONS FROM M. TECH. RESEARCH WORK', '27', True),
 ]
 
 for entry, page, bold in toc_entries:
@@ -602,12 +615,14 @@ for entry, page, bold in toc_entries:
         doc.add_paragraph().paragraph_format.space_after = Pt(2)
         continue
     p = doc.add_paragraph()
-    r = p.add_run(entry)
+    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.line_spacing = 1.0
+    p.paragraph_format.tab_stops.add_tab_stop(
+        Inches(6.0), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    r = p.add_run(f'{entry}\t{page}')
     r.font.name = 'Times New Roman'
     r.font.size = Pt(12)
     r.bold = bold
-    p.paragraph_format.space_after = Pt(3)
-    p.paragraph_format.line_spacing = 1.0
 
 doc.add_page_break()
 
@@ -619,18 +634,29 @@ doc.add_page_break()
 add_centered_para('LIST OF TABLES', 14, True, space_after=24, space_before=36)
 
 tables_list = [
-    'Table 4.1: Few-shot classification accuracy (%) on novel PlantVillage classes',
-    'Table 4.2: Impact of number of support examples (K-shot) on classification accuracy',
-    'Table 5.1: Ablation study results (5-way 5-shot accuracy on novel classes)',
-    'Table 5.2: Deployment benchmarks for the exported ONNX model',
+    ('Table 4.1', 'Few-shot classification accuracy (%) on novel PlantVillage classes', '12'),
+    ('Table 4.2', 'Impact of the number of support examples (K-shot) on classification accuracy', '13'),
+    ('Table 4.3', 'Cross-domain evaluation on PlantDoc (field-captured images)', '14'),
+    ('Table 5.1', 'Ablation study results (5-way 5-shot accuracy on novel classes)', '15'),
+    ('Table 5.2', 'Deployment benchmarks for the exported ONNX model', '19'),
 ]
 
-for t in tables_list:
+# "Page" header row
+_lot_hdr = doc.add_paragraph()
+_lot_hdr.paragraph_format.space_after = Pt(6)
+_lot_hdr.paragraph_format.line_spacing = 1.0
+_lot_hdr.paragraph_format.tab_stops.add_tab_stop(Inches(6.0), WD_TAB_ALIGNMENT.RIGHT)
+_lot_hdr_r = _lot_hdr.add_run('\tPage')
+_lot_hdr_r.font.name = 'Times New Roman'; _lot_hdr_r.font.size = Pt(12); _lot_hdr_r.bold = True
+
+for label, caption, page in tables_list:
     p = doc.add_paragraph()
-    r = p.add_run(t)
-    r.font.name = 'Times New Roman'; r.font.size = Pt(12)
     p.paragraph_format.space_after = Pt(6)
     p.paragraph_format.line_spacing = 1.0
+    p.paragraph_format.tab_stops.add_tab_stop(
+        Inches(6.0), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    r = p.add_run(f'{label}: {caption}\t{page}')
+    r.font.name = 'Times New Roman'; r.font.size = Pt(12)
 
 doc.add_page_break()
 
@@ -642,22 +668,32 @@ doc.add_page_break()
 add_centered_para('LIST OF FIGURES', 14, True, space_after=24, space_before=36)
 
 figures_list = [
-    'Figure 3.1: Overall architecture of the proposed few-shot crop disease classification framework',
-    'Figure 3.2: Episodic training process for prototypical networks',
-    'Figure 3.3: CutMix augmentation applied to crop disease images',
-    'Figure 4.1: Class distribution in the PlantVillage dataset',
-    'Figure 4.2: Sample images from each disease class',
-    'Figure 5.1: GradCAM visualizations showing model attention on diseased leaf regions',
-    'Figure 5.2: t-SNE visualization of learned embeddings for novel disease classes',
-    'Figure 5.3: Training and validation accuracy curves',
+    ('Figure 3.1', 'Overall architecture of the proposed few-shot crop disease classification framework', '6'),
+    ('Figure 3.2', 'Episodic training process for prototypical networks', '7'),
+    ('Figure 3.3', 'CutMix augmentation on a diseased/healthy leaf pair', '8'),
+    ('Figure 4.1', 'Per-class image count across 38 PlantVillage classes, colour-coded by split', '10'),
+    ('Figure 4.2', 'Representative PlantVillage samples across base, validation, and novel splits', '11'),
+    ('Figure 5.1', 'GradCAM on the last 14 × 14 convolutional block of MobileNetV3-Small for four diseased leaf images', '17'),
+    ('Figure 5.2', 't-SNE projection of ProtoNet 128-D embeddings on the 7 held-out novel classes', '18'),
+    ('Figure 5.3', 'Episodic training trajectory over 50 epochs — loss and 5-way 5-shot accuracy', '18'),
 ]
 
-for f in figures_list:
+# "Page" header row
+_lof_hdr = doc.add_paragraph()
+_lof_hdr.paragraph_format.space_after = Pt(6)
+_lof_hdr.paragraph_format.line_spacing = 1.0
+_lof_hdr.paragraph_format.tab_stops.add_tab_stop(Inches(6.0), WD_TAB_ALIGNMENT.RIGHT)
+_lof_hdr_r = _lof_hdr.add_run('\tPage')
+_lof_hdr_r.font.name = 'Times New Roman'; _lof_hdr_r.font.size = Pt(12); _lof_hdr_r.bold = True
+
+for label, caption, page in figures_list:
     p = doc.add_paragraph()
-    r = p.add_run(f)
-    r.font.name = 'Times New Roman'; r.font.size = Pt(12)
     p.paragraph_format.space_after = Pt(6)
     p.paragraph_format.line_spacing = 1.0
+    p.paragraph_format.tab_stops.add_tab_stop(
+        Inches(6.0), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    r = p.add_run(f'{label}: {caption}\t{page}')
+    r.font.name = 'Times New Roman'; r.font.size = Pt(12)
 
 doc.add_page_break()
 
@@ -672,7 +708,7 @@ symbols = [
     ('f_θ', 'Feature extraction backbone with parameters θ'),
     ('g_φ', 'Projection network with parameters φ'),
     ('p_c', 'Prototype vector for class c'),
-    ('d()', 'Distance function (squared Euclidean)'),
+    ('d()', 'Distance function (Euclidean)'),
     ('N', 'Number of classes per episode (N-way)'),
     ('K', 'Number of support examples per class (K-shot)'),
     ('Q', 'Number of query examples per class'),
@@ -731,10 +767,11 @@ abstract_text = (
     'mobile devices. We employ an episodic training paradigm with a tailored augmentation pipeline '
     'including CutMix to simulate field variability. Comprehensive ablation studies validate the '
     'contribution of each architectural component, while Gradient-weighted Class Activation Mapping '
-    '(GradCAM) and t-SNE embedding analysis provide interpretability evidence: the learned 128-D '
-    'embedding separates the seven held-out novel classes into distinct clusters, demonstrating '
-    'that the model generalises beyond the training distribution. The model is exported to ONNX '
-    'format (4.5 MB), achieving a CPU inference latency '
+    '(GradCAM) and t-distributed Stochastic Neighbor Embedding (t-SNE) analysis provide '
+    'interpretability evidence: the learned 128-D embedding separates the seven held-out novel '
+    'classes into distinct clusters, demonstrating that the model generalises beyond the training '
+    'distribution. The model is exported to the Open Neural Network Exchange (ONNX) format '
+    '(4.5 MB), achieving a CPU inference latency '
     'of 1.9 ms mean (2.3 ms at P95), making it suitable for real-time smartphone-based disease '
     'detection in agricultural settings.'
 )
@@ -795,27 +832,25 @@ add_normal_para(
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
-add_normal_para(
+add_para_with_cites(
     'Deep learning approaches, particularly convolutional neural networks, have demonstrated remarkable accuracy '
-    'in automated plant disease detection from leaf images. Models based on architectures such as ResNet, VGG, and '
-    'Inception have achieved classification accuracies exceeding 99% on benchmark datasets such as PlantVillage. '
-    'However, these approaches share a critical limitation: they require hundreds to thousands of labeled training '
-    'images per disease class, making them ineffective for rare, emerging, or geographically localized diseases '
-    'where labeled data is inherently scarce.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'in automated plant disease detection from leaf images. Models based on architectures such as ResNet{17}, VGG, '
+    'Inception, and more recent efficient variants like EfficientNet{18} have achieved classification accuracies '
+    'exceeding 99 % on benchmark datasets such as PlantVillage{1,19}. However, these approaches share a critical '
+    'limitation: they require hundreds to thousands of labeled training images per disease class, making them '
+    'ineffective for rare, emerging, or geographically localized diseases where labeled data is inherently scarce.'
 )
 
 add_section_heading('1.2', 'Problem Statement')
 
-add_normal_para(
+add_para_with_cites(
     'Few-shot learning, a paradigm within meta-learning, offers a principled solution to this challenge. '
     'Rather than learning to classify specific categories, few-shot learning methods learn transferable '
     'representations that enable rapid adaptation to novel categories from minimal examples. Prototypical '
-    'networks, proposed by Snell et al., learn an embedding space where classification is performed by '
-    'computing distances to class prototypes—the mean embeddings of support examples. This approach '
-    'is particularly well-suited for crop disease detection as it can generalize to new diseases from '
-    'just 5–10 example images.',
-    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+    'networks (ProtoNets), proposed by Snell et al.{2}, learn an embedding space where classification is '
+    'performed by computing distances to class prototypes—the mean embeddings of support examples. This '
+    'approach is particularly well-suited for crop disease detection as it can generalize to new diseases '
+    'from just 5–10 example images.'
 )
 
 add_section_heading('1.3', 'Contributions')
@@ -950,7 +985,7 @@ add_section_heading('3.1', 'Problem Formulation')
 
 add_normal_para(
     'We formulate crop disease classification as a few-shot learning problem. Let C denote the complete set '
-    'of disease classes. We partition C into three disjoint subsets: base classes C_base for training, '
+    'of disease classes. We partition C into three pairwise-disjoint subsets: base classes C_base for training, '
     'validation classes C_val for hyperparameter selection, and novel classes C_novel for final evaluation, '
     'such that C_base ∩ C_val ∩ C_novel = ∅.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
@@ -1014,7 +1049,7 @@ add_normal_para(
 add_equation('P(y = c | x_q) = exp(−d(g_φ(f_θ(x_q)), p_c)) / Σ_c′ exp(−d(g_φ(f_θ(x_q)), p_c′))', '3.2')
 
 add_normal_para(
-    'where d denotes the squared Euclidean distance. The training loss is the negative log-probability '
+    'where d denotes the Euclidean distance. The training loss is the negative log-probability '
     'of the correct class for all query samples.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
@@ -1036,7 +1071,7 @@ add_figure_placeholder('Figure 3.2',
 add_normal_para(
     'We employ the Adam optimizer with differentiated learning rates: 10⁻⁴ for the pretrained '
     'backbone and 10⁻³ for the projection head. A cosine annealing learning rate schedule is '
-    'applied over 100 epochs, with early stopping based on validation performance with a patience of '
+    'applied over 50 epochs, with early stopping based on validation performance with a patience of '
     '15 epochs. Gradient clipping with a maximum norm of 5.0 is applied to stabilize training across '
     'diverse episodes.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
@@ -1099,7 +1134,7 @@ add_para_with_cites(
 )
 
 add_figure_placeholder('Figure 4.1',
-    'Per-class image count across all 38 PlantVillage classes (54 305 images in total), colour-coded by few-shot split: 24 base classes (blue) used for episodic training, 7 validation classes (orange) held out for model selection, and 7 novel classes (red) held out for final evaluation. Counts range from 152 (Potato healthy) to 5 507 (Orange Haunglongbing), confirming the substantial class imbalance that motivates episodic sampling.',
+    'Per-class image count across all 38 PlantVillage classes (54,305 images in total), colour-coded by few-shot split: 24 base classes (blue) used for episodic training, 7 validation classes (orange) held out for model selection, and 7 novel classes (red) held out for final evaluation. Counts range from 152 (Potato healthy) to 5,507 (Orange Haunglongbing), confirming the substantial class imbalance that motivates episodic sampling.',
     'class_distribution.png')
 
 add_figure_placeholder('Figure 4.2',
@@ -1184,14 +1219,24 @@ add_normal_para(
 
 add_subsection_heading('4.4.2', 'Impact of Number of Shots')
 
+make_table(
+    ['Method', '1-shot', '5-shot', '10-shot', 'Δ 1→5', 'Δ 5→10'],
+    [
+        ['Fine-tuning (ours)', '71.28 ± 0.90', '83.23 ± 0.81', '84.36 ± 0.88', '+11.95', '+1.13'],
+        ['ProtoNet (ours)',    '84.68 ± 0.64', '96.83 ± 0.20', '97.50 ± 0.18', '+12.15', '+0.67'],
+    ],
+    'Impact of the number of support examples (K-shot) on 5-way classification accuracy for both methods. Δ columns show the accuracy gain from 1- to 5-shot and from 5- to 10-shot.',
+    '4.2'
+)
+
 add_normal_para(
-    'Our method improves from 84.68% at 1-shot to 96.83% at 5-shot and 97.50% at 10-shot — a 12.15 '
-    'percentage point gain when moving from 1-shot to 5-shot, but only a further 0.67 percentage '
-    'points when moving from 5-shot to 10-shot. This near-flat gain between 5-shot and 10-shot '
-    'indicates that five support examples are already sufficient to form high-quality class '
-    'prototypes in the learned embedding space; adding further support examples yields diminishing '
-    'returns. The fine-tuning baseline shows a similar saturation pattern (83.23% at 5-shot vs. '
-    '84.36% at 10-shot, i.e. +1.13 pp), but from a substantially lower absolute starting point.',
+    'Table 4.2 shows that our method improves from 84.68% at 1-shot to 96.83% at 5-shot and 97.50% at '
+    '10-shot — a 12.15 percentage point gain when moving from 1-shot to 5-shot, but only a further '
+    '0.67 percentage points when moving from 5-shot to 10-shot. This near-flat gain between 5-shot '
+    'and 10-shot indicates that five support examples are already sufficient to form high-quality '
+    'class prototypes in the learned embedding space; adding further support examples yields '
+    'diminishing returns. The fine-tuning baseline shows a similar saturation pattern (+1.13 pp '
+    'from 5- to 10-shot) but from a substantially lower absolute starting point.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1300,7 +1345,7 @@ add_para_with_cites(
     '"class score" is the log-softmax of negative squared Euclidean distances to the 38 class prototypes, '
     'evaluated at the true class — i.e. the standard ProtoNet classification loss. We backpropagate this '
     'score through the network and compute the gradient-weighted sum of the activation map at MobileNetV3-'
-    'Small features[8], the final block at 14 × 14 spatial resolution (the subsequent block downsamples '
+    'Small at the last convolutional block operating at 14 × 14 spatial resolution (the subsequent block downsamples '
     'to 7 × 7, which produces heatmaps too coarse for interpretable overlays).'
 )
 
@@ -1328,7 +1373,7 @@ add_normal_para(
 )
 
 add_figure_placeholder('Figure 5.1',
-    'GradCAM on MobileNetV3-Small features[8] for four diseased leaf images from distinct crop species. Top row: original images. Bottom row: GradCAM overlay scored by the ProtoNet classification posterior over all 38 prototypes.',
+    'GradCAM on the last 14 × 14 convolutional block of MobileNetV3-Small for four diseased leaf images from distinct crop species. Top row: original images. Bottom row: GradCAM overlay scored by the ProtoNet classification posterior over all 38 prototypes.',
     'gradcam_results.png')
 
 add_section_heading('5.3', 'Embedding Space Analysis')
@@ -1346,7 +1391,7 @@ add_figure_placeholder('Figure 5.2',
     'tsne_embeddings.png')
 
 add_figure_placeholder('Figure 5.3',
-    'Episodic training trajectory over 50 epochs (100 episodes per epoch). (a) Training loss drops from 0.76 to 0.31. (b) Training (blue) and validation (red) 5-way 5-shot accuracy; the best validation accuracy of 95.89 % is reached at epoch 37 (dashed marker).',
+    'Episodic training trajectory over 50 epochs (100 episodes per epoch). (a) Training loss decreases from 0.76 at epoch 1 to a minimum of 0.31 at epoch 36 (final-epoch loss 0.37). (b) Training (blue) and validation (red) 5-way 5-shot accuracy; the best validation accuracy of 95.89 % is reached at epoch 37 (dashed marker).',
     'training_curves.png')
 
 add_section_heading('5.4', 'Deployment Analysis')
@@ -1454,8 +1499,9 @@ add_normal_para(
     'Future work will pursue several directions. First, we plan to evaluate on larger-scale field '
     'datasets to validate robustness under real-world conditions. Second, we will explore cross-domain '
     'few-shot learning where base and novel classes span different crop species or geographic regions. '
-    'Third, we aim to develop an interactive mobile application that enables farmers to contribute '
-    'labeled examples, creating a continual learning loop that improves the system over time.',
+    'Third, the proof-of-concept Progressive Web App (CropSpot) built around the exported ONNX model '
+    'is to be extended into a full interactive mobile application that enables farmers to contribute '
+    'labeled examples, creating a continual-learning loop that improves the system over time.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 

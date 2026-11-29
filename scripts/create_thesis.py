@@ -348,7 +348,7 @@ add_centered_para('in', 12, False, space_after=6)
 add_centered_para('Artificial Intelligence & Data Science Engineering', 12, True, space_after=36)
 
 add_centered_para('Indian Institute of Technology Patna', 14, True, space_after=12)
-add_centered_para('May 2026', 12, False, space_after=24)
+add_centered_para('November 2026', 12, False, space_after=24)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -455,11 +455,18 @@ add_normal_para(
 for _ in range(3):
     doc.add_paragraph()
 
-p = doc.add_paragraph()
-p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-r = p.add_run('________________________________')
-r.font.name = 'Times New Roman'
-r.font.size = Pt(12)
+# Embedded supervisor signature (from Annexure II consent letter)
+_sup_sig_path = os.path.join(FIGURES_DIR, 'sig', 'supervisor_sig.png')
+if os.path.isfile(_sup_sig_path):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p.add_run().add_picture(_sup_sig_path, width=Inches(1.6))
+else:
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    r = p.add_run('________________________________')
+    r.font.name = 'Times New Roman'
+    r.font.size = Pt(12)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -476,7 +483,7 @@ r.font.size = Pt(12)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-r = p.add_run('Date: May 2026')
+r = p.add_run('Date: November 2026')
 r.font.name = 'Times New Roman'
 r.font.size = Pt(12)
 
@@ -505,6 +512,13 @@ for i, d in enumerate(declarations):
 for _ in range(4):
     doc.add_paragraph()
 
+# Embedded student signature (from Annexure II student page)
+_stu_sig_path = os.path.join(FIGURES_DIR, 'sig', 'student_sig.png')
+if os.path.isfile(_stu_sig_path):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p.add_run().add_picture(_stu_sig_path, width=Inches(1.4))
+
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
 r = p.add_run('Signature of the Student')
@@ -527,7 +541,7 @@ r.font.name = 'Times New Roman'; r.font.size = Pt(12)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-r = p.add_run('Date: May 2026')
+r = p.add_run('Date: November 2026')
 r.font.name = 'Times New Roman'; r.font.size = Pt(12)
 
 doc.add_page_break()
@@ -717,8 +731,10 @@ abstract_text = (
     'mobile devices. We employ an episodic training paradigm with a tailored augmentation pipeline '
     'including CutMix to simulate field variability. Comprehensive ablation studies validate the '
     'contribution of each architectural component, while Gradient-weighted Class Activation Mapping '
-    '(GradCAM) provides interpretability evidence confirming that the model focuses on disease-relevant '
-    'leaf regions. The model is exported to ONNX format (4.5 MB), achieving a CPU inference latency '
+    '(GradCAM) and t-SNE embedding analysis provide interpretability evidence: the learned 128-D '
+    'embedding separates the seven held-out novel classes into distinct clusters, demonstrating '
+    'that the model generalises beyond the training distribution. The model is exported to ONNX '
+    'format (4.5 MB), achieving a CPU inference latency '
     'of 1.9 ms mean (2.3 ms at P95), making it suitable for real-time smartphone-based disease '
     'detection in agricultural settings.'
 )
@@ -1200,7 +1216,7 @@ make_table(
         ['5-way 5-shot',  '54.16 ± 0.78', '−42.67'],
         ['5-way 10-shot', '59.45 ± 0.72', '−38.05'],
     ],
-    'Cross-domain evaluation on PlantDoc (field-captured images). Numbers are populated by update_documents.py from pipeline_results.json after the Colab training run.',
+    'Cross-domain evaluation on PlantDoc (field-captured images, 27 usable classes with ≥20 examples), 600 episodes per shot count. The Δ column reports accuracy loss relative to the matching shot count on PlantVillage novel classes (Table 4.1).',
     '4.3'
 )
 

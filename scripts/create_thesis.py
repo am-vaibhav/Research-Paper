@@ -818,9 +818,9 @@ add_normal_para(
     'Crop diseases destroy an estimated 20–40 % of global agricultural production every year, a loss '
     'that compounds the pressure on food systems as the UN projects the world population to reach '
     'roughly 9.7 billion by 2050 and the FAO estimates a corresponding 60–70 % uplift in production '
-    'will be needed. Crop diseases themselves pose a significant '
-    'threat to this goal, causing annual yield losses estimated at 20–40% globally. In developing countries, '
-    'where agriculture forms the backbone of rural economies, the impact is particularly devastating.',
+    'will be needed. In developing countries, where agriculture forms the backbone of rural economies, '
+    'this loss is particularly devastating because smallholder farms have little buffer when a seasonal '
+    'outbreak destroys a quarter of the crop.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1494,11 +1494,10 @@ add_normal_para(
 )
 
 add_normal_para(
-    'The key contributions—comprehensive ablation analysis, GradCAM-based interpretability validation, '
-    'and deployment benchmarking—demonstrate that the proposed system is not merely a research '
-    'prototype but a practical tool with genuine potential for agricultural impact. The ability to '
-    'classify novel diseases from just 5 examples, with deployment-ready model size and latency, '
-    'addresses a critical gap in precision agriculture technology.',
+    'The ablation, GradCAM, and ONNX-latency results together show the system is deployable, not just '
+    'benchmark-strong: 5 example photos per disease are enough to reach 96.83 % accuracy on unseen '
+    'novel classes, and the resulting 4.5 MB model runs in under 2 ms on CPU. For a smallholder '
+    'farmer with a smartphone, that combination is what turns the technique from a paper into a tool.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 

@@ -384,20 +384,20 @@ add_normal_para(
 )
 
 committee = [
-    ('Mr. Pawan Kumar Rai', 'Supervisor'),
-    ('_________________________', 'Member'),
-    ('_________________________', 'Member'),
-    ('_________________________', 'Member'),
+    ('Mr. Pawan Kumar Rai',       'Supervisor', '29/11/2026'),
+    ('_________________________', 'Member',     '_________________'),
+    ('_________________________', 'Member',     '_________________'),
+    ('_________________________', 'Member',     '_________________'),
 ]
 
-for name, role in committee:
+for name, role, date in committee:
     p = doc.add_paragraph()
     r = p.add_run(f'Name: {name}, {role}')
     r.font.name = 'Times New Roman'
     r.font.size = Pt(12)
     p.paragraph_format.space_after = Pt(6)
     p2 = doc.add_paragraph()
-    r2 = p2.add_run('Date: _________________')
+    r2 = p2.add_run(f'Date: {date}')
     r2.font.name = 'Times New Roman'
     r2.font.size = Pt(12)
     p2.paragraph_format.space_after = Pt(18)
@@ -483,7 +483,7 @@ r.font.size = Pt(12)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-r = p.add_run('Date: November 2026')
+r = p.add_run('Date: 29/11/2026')
 r.font.name = 'Times New Roman'
 r.font.size = Pt(12)
 
@@ -541,7 +541,7 @@ r.font.name = 'Times New Roman'; r.font.size = Pt(12)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-r = p.add_run('Date: November 2026')
+r = p.add_run('Date: 30/11/2026')
 r.font.name = 'Times New Roman'; r.font.size = Pt(12)
 
 doc.add_page_break()

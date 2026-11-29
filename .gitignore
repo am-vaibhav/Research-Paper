@@ -25,6 +25,10 @@ __pycache__/
 *.bak
 *.pristine
 
+# ----- Colab/Kaggle result bundles (contents are already unpacked into the repo) -----
+kaggle_results_*.zip
+colab_results_*.zip
+
 # ----- OS cruft -----
 .DS_Store
 Thumbs.db

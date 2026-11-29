@@ -567,8 +567,8 @@ for text, x, w in [("Method", Inches(0.6), Inches(3.2)), ("1-shot", Inches(3.8),
 rows = [
     ("Matching Networks*", "~60-65%", "~75-80%", "~82-85%", LIGHT_GRAY),
     ("MAML*", "~62-68%", "~78-82%", "~84-88%", WHITE),
-    ("Fine-tuning Baseline", "--", "85.60%", "--", LIGHT_GRAY),
-    ("ProtoNet + MobileNetV3 (Ours)", "87.61%", "95.45%", "95.79%", WHITE),
+    ("Fine-tuning Baseline", "--", "83.23%", "--", LIGHT_GRAY),
+    ("ProtoNet + MobileNetV3 (Ours)", "84.68%", "96.83%", "97.50%", WHITE),
 ]
 for i, (method, s1, s5, s10, bg) in enumerate(rows):
     ry = ty + Inches(0.5) + i * Inches(0.5)
@@ -594,7 +594,7 @@ tb(s, Inches(0.8), Inches(4.75), Inches(7.0), Inches(0.4), "Key Findings", 17, D
 add_rect(s, Inches(0.8), Inches(5.1), Inches(2), Inches(0.03), ACCENT_GREEN)
 
 findings = [
-    "ProtoNet outperforms standard fine-tuning (95.45% vs 85.60% on 5-shot)",
+    "ProtoNet outperforms standard fine-tuning (96.83% vs 83.23% on 5-shot)",
     "Improvement grows larger with fewer shots (most impact at 1-shot)",
     "MobileNetV3 achieves competitive accuracy with 4x fewer parameters",
     "Model successfully classifies diseases never seen during training",

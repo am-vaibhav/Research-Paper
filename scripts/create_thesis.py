@@ -1052,7 +1052,7 @@ add_para_with_cites(
 )
 
 add_figure_placeholder('Figure 3.3',
-    'CutMix augmentation applied to crop disease images showing patch mixing and label blending',
+    'CutMix augmentation on a diseased/healthy Apple leaf pair. Panels (a) and (b) are the two source images; panel (c) shows the CutMix output with the pasted patch outlined in yellow. The mixing coefficient λ = 0.78 means 78 % of the output area comes from source A, so the soft label is 0.78 · y_A + 0.22 · y_B.',
     'cutmix_demo.png')
 
 add_next_section(doc, odd_page=True)
@@ -1083,11 +1083,11 @@ add_para_with_cites(
 )
 
 add_figure_placeholder('Figure 4.1',
-    'Class distribution in the PlantVillage dataset across 38 disease categories',
+    'Per-class image count across all 38 PlantVillage classes (54 305 images in total), colour-coded by few-shot split: 24 base classes (blue) used for episodic training, 7 validation classes (orange) held out for model selection, and 7 novel classes (red) held out for final evaluation. Counts range from 152 (Potato healthy) to 5 507 (Orange Haunglongbing), confirming the substantial class imbalance that motivates episodic sampling.',
     'class_distribution.png')
 
 add_figure_placeholder('Figure 4.2',
-    'Sample images from each disease class showing healthy and diseased leaf examples',
+    'Representative PlantVillage samples drawn from each of the three few-shot splits (one image per class, chosen at random). Border colour indicates the split assignment: base (blue), validation (orange), novel (red).',
     'sample_images.png')
 
 add_section_heading('4.2', 'Experimental Setup')
@@ -1280,28 +1280,39 @@ add_section_heading('5.2', 'Interpretability Analysis')
 
 add_para_with_cites(
     'We employ Gradient-weighted Class Activation Mapping (GradCAM){16} to visualize which image regions '
-    'contribute most to the model\'s classification decisions. GradCAM computes the gradient of the '
-    'predicted class score with respect to the final convolutional feature map, producing a heatmap '
-    'highlighting discriminative regions.'
+    'contribute most to the model\'s classification decisions. For a prototypical network, the natural '
+    '"class score" is the log-softmax of negative squared Euclidean distances to the 38 class prototypes, '
+    'evaluated at the true class — i.e. the standard ProtoNet classification loss. We backpropagate this '
+    'score through the network and compute the gradient-weighted sum of the activation map at MobileNetV3-'
+    'Small features[8], the final block at 14 × 14 spatial resolution (the subsequent block downsamples '
+    'to 7 × 7, which produces heatmaps too coarse for interpretable overlays).'
 )
 
 add_normal_para(
-    'The GradCAM visualizations demonstrate that the model consistently attends to disease-relevant '
-    'regions: lesion boundaries for bacterial spot, discolored tissue for early blight, and fungal '
-    'growth patterns for powdery mildew. Importantly, the model shows minimal attention to background '
-    'regions, suggesting that it has learned disease-specific visual features rather than dataset artifacts.',
+    'The GradCAM visualizations in Figure 5.1 reveal that the model distributes attention across '
+    'two broad categories of image regions. On the leaf surface, hotspots appear on and around visible '
+    'lesions — the dark necrotic patches of Tomato Late blight, the surface-wide scab lesions of Apple scab, '
+    'the maroon pustules of Grape Esca, and the rust-coloured spots characteristic of Corn Common rust. '
+    'In parallel, the model attends to the leaf-background boundary, which carries species-discriminative '
+    'information about leaf shape and silhouette. Compared with the embedding-space evidence in Section '
+    '5.3, GradCAM at this resolution provides a looser interpretability signal: CAMs on MobileNetV3-Small '
+    'are intrinsically noisier than on plain convolutional backbones because the squeeze-and-excitation '
+    'blocks reshape per-channel activations in ways that are not captured by the gradient-weighted '
+    'activation sum, as has been noted in the interpretability literature for lightweight architectures.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
 add_normal_para(
-    'For healthy leaf images, the attention is distributed more uniformly across the leaf surface, '
-    'consistent with the expectation that health classification relies on the absence of localized '
-    'pathological features rather than the presence of specific patterns.',
+    'A cleaner, quantitative check on what the model has learned is provided by the t-SNE embedding '
+    'analysis in Section 5.3, which shows that images from the seven novel classes — none seen during '
+    'training — form seven well-separated clusters in the learned 128-D embedding space. The embedding '
+    'geometry is a more direct answer to the question "has the model learned class-specific features?" '
+    'than any post-hoc attribution map can give.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
 add_figure_placeholder('Figure 5.1',
-    'GradCAM visualizations showing model attention on diseased leaf regions for different disease classes',
+    'GradCAM on MobileNetV3-Small features[8] for four diseased leaf images from distinct crop species. Top row: original images. Bottom row: GradCAM overlay scored by the ProtoNet classification posterior over all 38 prototypes.',
     'gradcam_results.png')
 
 add_section_heading('5.3', 'Embedding Space Analysis')
@@ -1315,11 +1326,11 @@ add_para_with_cites(
 )
 
 add_figure_placeholder('Figure 5.2',
-    't-SNE visualization of learned embeddings for novel disease classes showing cluster separation',
+    't-SNE projection of the ProtoNet\'s 128-D embeddings on the 7 held-out novel classes (25 images per class, 175 points total). Clusters correspond to individual novel classes — none were seen during training — showing that the learned metric space generalises to unseen disease categories. Two visually similar corn diseases (Cercospora leaf spot and Common rust) sit adjacent in the projection.',
     'tsne_embeddings.png')
 
 add_figure_placeholder('Figure 5.3',
-    'Training and validation accuracy curves over episodic training epochs',
+    'Episodic training trajectory over 50 epochs (100 episodes per epoch). (a) Training loss drops from 0.76 to 0.31. (b) Training (blue) and validation (red) 5-way 5-shot accuracy; the best validation accuracy of 95.89 % is reached at epoch 37 (dashed marker).',
     'training_curves.png')
 
 add_section_heading('5.4', 'Deployment Analysis')

@@ -596,18 +596,18 @@ toc_entries = [
     ('        4.4.2  Impact of Number of Shots', '15', False),
     ('    4.5  Cross-Domain Evaluation on PlantDoc', '16', False),
     ('', '', False),
-    ('CHAPTER 5: ABLATION STUDIES AND ANALYSIS', '17', True),
-    ('    5.1  Component Analysis', '17', False),
-    ('    5.2  Interpretability Analysis', '18', False),
-    ('    5.3  Embedding Space Analysis', '19', False),
-    ('    5.4  Deployment Analysis', '21', False),
+    ('CHAPTER 5: ABLATION STUDIES AND ANALYSIS', '19', True),
+    ('    5.1  Component Analysis', '19', False),
+    ('    5.2  Interpretability Analysis', '20', False),
+    ('    5.3  Embedding Space Analysis', '21', False),
+    ('    5.4  Deployment Analysis', '23', False),
     ('', '', False),
-    ('CHAPTER 6: DISCUSSION', '23', True),
+    ('CHAPTER 6: DISCUSSION', '25', True),
     ('', '', False),
-    ('CHAPTER 7: CONCLUSION AND FUTURE WORK', '25', True),
+    ('CHAPTER 7: CONCLUSION AND FUTURE WORK', '27', True),
     ('', '', False),
-    ('REFERENCES', '26', True),
-    ('LIST OF PUBLICATIONS FROM M. TECH. RESEARCH WORK', '29', True),
+    ('REFERENCES', '28', True),
+    ('LIST OF PUBLICATIONS FROM M. TECH. RESEARCH WORK', '31', True),
 ]
 
 for entry, page, bold in toc_entries:
@@ -637,8 +637,8 @@ tables_list = [
     ('Table 4.1', 'Few-shot classification accuracy (%) on novel PlantVillage classes', '14'),
     ('Table 4.2', 'Impact of the number of support examples (K-shot) on classification accuracy', '15'),
     ('Table 4.3', 'Cross-domain evaluation on PlantDoc (field-captured images)', '16'),
-    ('Table 5.1', 'Ablation study results (5-way 5-shot accuracy on novel classes)', '17'),
-    ('Table 5.2', 'Deployment benchmarks for the exported ONNX model', '21'),
+    ('Table 5.1', 'Ablation study results (5-way 5-shot accuracy on novel classes)', '19'),
+    ('Table 5.2', 'Deployment benchmarks for the exported ONNX model', '23'),
 ]
 
 # "Page" header row
@@ -673,9 +673,9 @@ figures_list = [
     ('Figure 3.3', 'CutMix augmentation on a diseased/healthy leaf pair', '10'),
     ('Figure 4.1', 'Per-class image count across 38 PlantVillage classes, colour-coded by split', '12'),
     ('Figure 4.2', 'Representative PlantVillage samples across base, validation, and novel splits', '13'),
-    ('Figure 5.1', 'GradCAM on the last 14 × 14 convolutional block of MobileNetV3-Small for four diseased leaf images', '19'),
-    ('Figure 5.2', 't-SNE projection of ProtoNet 128-D embeddings on the 7 held-out novel classes', '20'),
-    ('Figure 5.3', 'Episodic training trajectory over 50 epochs — loss and 5-way 5-shot accuracy', '20'),
+    ('Figure 5.1', 'GradCAM on the last 14 × 14 convolutional block of MobileNetV3-Small for four diseased leaf images', '21'),
+    ('Figure 5.2', 't-SNE projection of ProtoNet 128-D embeddings on the 7 held-out novel classes', '22'),
+    ('Figure 5.3', 'Episodic training trajectory over 50 epochs — loss and 5-way 5-shot accuracy', '22'),
 ]
 
 # "Page" header row
@@ -815,9 +815,9 @@ add_chapter_heading(1, 'Introduction')
 add_section_heading('1.1', 'Background and Motivation')
 
 add_normal_para(
-    'Crop diseases destroy an estimated 20–40 % of global agricultural production every year, a loss '
+    'Crop diseases destroy an estimated 20–40% of global agricultural production every year, a loss '
     'that compounds the pressure on food systems as the UN projects the world population to reach '
-    'roughly 9.7 billion by 2050 and the FAO estimates a corresponding 60–70 % uplift in production '
+    'roughly 9.7 billion by 2050 and the FAO estimates a corresponding 60–70% uplift in production '
     'will be needed. In developing countries, where agriculture forms the backbone of rural economies, '
     'this loss is particularly devastating because smallholder farms have little buffer when a seasonal '
     'outbreak destroys a quarter of the crop.',
@@ -837,7 +837,7 @@ add_para_with_cites(
     'Deep learning approaches, particularly convolutional neural networks, have demonstrated remarkable accuracy '
     'in automated plant disease detection from leaf images. Models based on architectures such as ResNet{17}, VGG, '
     'Inception, and more recent efficient variants like EfficientNet{18} have achieved classification accuracies '
-    'exceeding 99 % on benchmark datasets such as PlantVillage{1,19}. However, these approaches share a critical '
+    'exceeding 99% on benchmark datasets such as PlantVillage{1,19}. However, these approaches share a critical '
     'limitation: they require hundreds to thousands of labeled training images per disease class, making them '
     'ineffective for rare, emerging, or geographically localized diseases where labeled data is inherently scarce.'
 )
@@ -893,7 +893,7 @@ add_section_heading('2.1', 'Deep Learning for Crop Disease Detection')
 add_para_with_cites(
     'The application of deep learning to automated plant disease identification has seen rapid growth since the '
     'seminal work of Mohanty et al.{1}, who demonstrated that convolutional neural networks could classify 26 diseases '
-    'reporting 99.35 % top-1 accuracy over 26 disease categories across 14 host species on the PlantVillage dataset. Subsequent studies by Ferentinos{5} '
+    'reporting 99.35% top-1 accuracy over 26 disease categories across 14 host species on the PlantVillage dataset. Subsequent studies by Ferentinos{5} '
     'extended this work to 58 disease classes, achieving 99.53% accuracy using VGG and AlexNet architectures. '
     'Too et al.{6} conducted a comparative study showing that DenseNet-121 outperformed VGG-16, Inception-V4, and '
     'ResNet-152, achieving 99.75% accuracy with fewer parameters due to feature reuse.'
@@ -1108,7 +1108,7 @@ add_para_with_cites(
 )
 
 add_figure_placeholder('Figure 3.3',
-    'CutMix augmentation on a diseased/healthy Apple leaf pair. Panels (a) and (b) are the two source images; panel (c) shows the CutMix output with the pasted patch outlined in yellow. The mixing coefficient λ = 0.78 means 78 % of the output area comes from source A, so the soft label is 0.78 · y_A + 0.22 · y_B.',
+    'CutMix augmentation on a diseased/healthy Apple leaf pair. Panels (a) and (b) are the two source images; panel (c) shows the CutMix output with the pasted patch outlined in yellow. The mixing coefficient λ = 0.78 means 78% of the output area comes from source A, so the soft label is 0.78 · y_A + 0.22 · y_B.',
     'cutmix_demo.png')
 
 add_next_section(doc, odd_page=True)
@@ -1217,8 +1217,11 @@ add_normal_para(
     '5-way 5-shot classification of novel disease classes, outperforming our fine-tuning baseline by '
     '13.60 percentage points. The margin is consistent across shot counts (+13.40 at 1-shot, +13.14 at '
     '10-shot), showing that the episodic meta-training provides a benefit that neither grows nor shrinks '
-    'with support set size in this regime. Ablation evidence for the contribution of each architectural '
-    'component is presented in Chapter 5.',
+    'with support set size in this regime. The 95% confidence intervals of the two methods do not overlap '
+    'at any shot count (ProtoNet 96.83 ± 0.20 vs. baseline 83.23 ± 0.81 at 5-shot; the 0.81 and 0.20 '
+    'half-widths come from 600 independent episodes each), so the gap is statistically significant at '
+    'the p < 0.05 level under the standard episodic-evaluation convention. Ablation evidence for the '
+    'contribution of each architectural component is presented in Chapter 5.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1276,6 +1279,19 @@ add_normal_para(
     'disease-intrinsic features (lesions, discoloration, fungal patterns) rather than lab-specific '
     'artefacts (uniform backgrounds, consistent lighting). Any residual gap motivates the '
     'field-data collection and continual-learning extensions proposed in Chapter 7.',
+    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
+)
+
+add_normal_para(
+    'Qualitative inspection of the PlantDoc classes that drive the drop points to recurring '
+    'failure modes rather than a single cause. A large share of PlantDoc images contain multiple '
+    'overlapping leaves within the same frame, which forces the prototype — trained on isolated '
+    'single-leaf PlantVillage shots — to average over a composite scene. Outdoor lighting variability '
+    '(direct sun, shadow, overcast) shifts the colour distribution in ways the lab-oriented '
+    'augmentation pipeline does not fully cover, and partial occlusion by hands, soil, or adjacent '
+    'foliage sometimes moves the discriminative lesion region out of the frame entirely. These '
+    'issues share a common remedy: a targeted field-data fine-tuning pass on even a few hundred '
+    'smartphone images per class, a natural extension left for future work.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1387,8 +1403,12 @@ add_para_with_cites(
     'We visualize the learned embedding space using t-SNE{20} dimensionality reduction applied to embeddings '
     'from novel class images. The visualization shows well-separated clusters for each disease class, '
     'indicating that the model learns discriminative representations even for classes never encountered '
-    'during training. Inter-cluster distances correlate with visual similarity between diseases, '
-    'suggesting that the learned metric space captures meaningful disease taxonomy.'
+    'during training. Inter-cluster distances correlate with visual similarity between diseases: the two '
+    'corn pathologies (Cercospora leaf spot and Common rust) sit adjacent in the projection and account '
+    'for the largest share of the residual novel-class errors, which is the expected confusion pattern '
+    'because both diseases share a chlorotic-lesion visual signature on a similar leaf substrate. The '
+    'remaining five novel classes form clusters that are well separated from each other and from the '
+    'corn pair, consistent with the near-perfect 5-shot accuracy of 96.83%.'
 )
 
 add_figure_placeholder('Figure 5.2',
@@ -1396,7 +1416,7 @@ add_figure_placeholder('Figure 5.2',
     'tsne_embeddings.png')
 
 add_figure_placeholder('Figure 5.3',
-    'Episodic training trajectory over 50 epochs (100 episodes per epoch). (a) Training loss decreases from 0.76 at epoch 1 to a minimum of 0.31 at epoch 36 (final-epoch loss 0.37). (b) Training (blue) and validation (red) 5-way 5-shot accuracy; the best validation accuracy of 95.89 % is reached at epoch 37 (dashed marker).',
+    'Episodic training trajectory over 50 epochs (100 episodes per epoch). (a) Training loss decreases from 0.76 at epoch 1 to a minimum of 0.31 at epoch 36 (final-epoch loss 0.37). (b) Training (blue) and validation (red) 5-way 5-shot accuracy; the best validation accuracy of 95.89% is reached at epoch 37 (dashed marker).',
     'training_curves.png')
 
 add_section_heading('5.4', 'Deployment Analysis')
@@ -1457,9 +1477,11 @@ add_normal_para(
 )
 
 add_normal_para(
-    'The GradCAM analysis provides valuable evidence that the model\'s decisions are grounded in '
-    'disease-relevant features rather than dataset artifacts. This interpretability is essential for '
-    'building trust with agricultural practitioners and for identifying potential failure modes before deployment.',
+    'The GradCAM analysis provides evidence that the model attends partly to lesion-containing leaf '
+    'regions, even if MobileNetV3-Small\'s SE blocks make the attribution map noisier than on a plain '
+    'convolutional backbone. Combined with the clean cluster structure in Section 5.3, the signal is '
+    'strong enough that an agronomist can sanity-check a prediction by looking at the heatmap before '
+    'acting on it, which is the practical use case for interpretability in a deployment setting.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1484,7 +1506,7 @@ add_next_section(doc, odd_page=True)
 add_chapter_heading(7, 'Conclusion and Future Work')
 
 add_normal_para(
-    'At 96.83 % on 5-way 5-shot evaluation over held-out novel classes — 13.60 percentage points '
+    'At 96.83% on 5-way 5-shot evaluation over held-out novel classes — 13.60 percentage points '
     'above a matched fine-tuning baseline — the prototypical network built on MobileNetV3-Small '
     'demonstrates that few-shot learning closes most of the data-scarcity gap for crop disease '
     'classification. The 4.5 MB ONNX export at 1.9 ms mean CPU latency means that result is not '
@@ -1495,7 +1517,7 @@ add_normal_para(
 
 add_normal_para(
     'The ablation, GradCAM, and ONNX-latency results together show the system is deployable, not just '
-    'benchmark-strong: 5 example photos per disease are enough to reach 96.83 % accuracy on unseen '
+    'benchmark-strong: 5 example photos per disease are enough to reach 96.83% accuracy on unseen '
     'novel classes, and the resulting 4.5 MB model runs in under 2 ms on CPU. For a smallholder '
     'farmer with a smartphone, that combination is what turns the technique from a paper into a tool.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27

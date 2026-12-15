@@ -837,7 +837,7 @@ add_para_with_cites(
     'Deep learning approaches, particularly convolutional neural networks, have demonstrated remarkable accuracy '
     'in automated plant disease detection from leaf images. Models based on architectures such as ResNet{17}, VGG, '
     'Inception, and more recent efficient variants like EfficientNet{18} have achieved classification accuracies '
-    'exceeding 99% on benchmark datasets such as PlantVillage{1,19}. However, these approaches share a critical '
+    'exceeding 99% on benchmark datasets such as PlantVillage.{1,19} However, these approaches share a critical '
     'limitation: they require hundreds to thousands of labeled training images per disease class, making them '
     'ineffective for rare, emerging, or geographically localized diseases where labeled data is inherently scarce.'
 )
@@ -849,7 +849,7 @@ add_para_with_cites(
     'Rather than learning to classify specific categories, few-shot learning methods learn transferable '
     'representations that enable rapid adaptation to novel categories from minimal examples. Prototypical '
     'networks (ProtoNets), proposed by Snell et al.{2}, cast each class as a single centroid in a '
-    'learned embedding space and classify a query by the shortest distance to that centroid. The '
+    'learned embedding space and classify a query by the shortest distance to that centroid. This '
     'property makes them a natural fit for crop disease detection, where a farmer can realistically '
     'collect only 5–10 example photos of an emerging disease rather than the thousands a supervised '
     'classifier requires.'
@@ -961,10 +961,11 @@ add_para_with_cites(
 )
 
 add_normal_para(
-    'Our work differs from prior approaches in several ways: we specifically employ a lightweight MobileNetV3 '
-    'backbone suitable for edge deployment, we introduce a tailored augmentation pipeline for simulating field '
-    'conditions, and we provide comprehensive ablation studies and interpretability analysis that are absent from '
-    'prior few-shot agricultural classification work.',
+    'Our work differs from these prior approaches on three practical points: it uses a lightweight '
+    'MobileNetV3 backbone chosen for edge deployment rather than benchmark accuracy, adds a '
+    'field-condition augmentation pipeline that targets outdoor leaf imagery rather than the lab-style '
+    'baseline, and reports ablation and interpretability evidence that prior few-shot agricultural '
+    'work does not include.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1074,7 +1075,7 @@ add_figure_placeholder('Figure 3.2',
 add_normal_para(
     'We employ the Adam optimizer with differentiated learning rates: 10⁻⁴ for the pretrained '
     'backbone and 10⁻³ for the projection head. A cosine annealing learning rate schedule is '
-    'applied over 50 epochs, with early stopping based on validation performance with a patience of '
+    'applied over 50 epochs, with early stopping based on validation performance and a patience of '
     '15 epochs. Gradient clipping with a maximum norm of 5.0 is applied to stabilize training across '
     'diverse episodes.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
@@ -1098,7 +1099,7 @@ add_normal_para(
 )
 
 add_para_with_cites(
-    'On top of the standard augmentation stack we add CutMix{4}. The operation replaces a random '
+    'On top of the standard augmentation stack we add CutMix.{4} The operation replaces a random '
     'rectangular region of a training image with pixels drawn from a second image of a different '
     'class and blends their soft labels in proportion to the patched area. For the few-shot regime '
     'this helps for two reasons: it pushes the embedding to stay informative when only part of the '
@@ -1218,8 +1219,8 @@ add_normal_para(
     '13.60 percentage points. The margin is consistent across shot counts (+13.40 at 1-shot, +13.14 at '
     '10-shot), showing that the episodic meta-training provides a benefit that neither grows nor shrinks '
     'with support set size in this regime. The 95% confidence intervals of the two methods do not overlap '
-    'at any shot count (ProtoNet 96.83 ± 0.20 vs. baseline 83.23 ± 0.81 at 5-shot; the 0.81 and 0.20 '
-    'half-widths come from 600 independent episodes each), so the gap is statistically significant at '
+    'at any shot count (ProtoNet 96.83 ± 0.20 vs. baseline 83.23 ± 0.81 at 5-shot, each over 600 episodes), '
+    'so the gap is statistically significant at '
     'the p < 0.05 level under the standard episodic-evaluation convention. Ablation evidence for the '
     'contribution of each architectural component is presented in Chapter 5.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
@@ -1253,7 +1254,7 @@ add_section_heading('4.5', 'Cross-Domain Evaluation on PlantDoc')
 add_normal_para(
     "A model that performs well on PlantVillage's controlled laboratory images may fail to "
     'transfer to field conditions. To probe this, we evaluate our trained ProtoNet — trained '
-    'exclusively on PlantVillage base classes — on the PlantDoc dataset (Singh et al., 2020), '
+    'exclusively on PlantVillage base classes — on the PlantDoc dataset{8}, '
     'which contains 2,598 field-captured images across 27 crop-disease categories. Field images '
     'exhibit substantially greater variability: complex backgrounds, variable illumination, '
     'occlusions, and multiple leaves per image. We apply the standard few-shot protocol — 600 '
@@ -1284,7 +1285,7 @@ add_normal_para(
 
 add_normal_para(
     'Qualitative inspection of the PlantDoc classes that drive the drop points to recurring '
-    'failure modes rather than a single cause. A large share of PlantDoc images contain multiple '
+    'failure modes rather than a single cause. A large share of PlantDoc images contains multiple '
     'overlapping leaves within the same frame, which forces the prototype — trained on isolated '
     'single-leaf PlantVillage shots — to average over a composite scene. Outdoor lighting variability '
     '(direct sun, shadow, overcast) shifts the colour distribution in ways the lab-oriented '
@@ -1406,7 +1407,7 @@ add_para_with_cites(
     'during training. Inter-cluster distances correlate with visual similarity between diseases: the two '
     'corn pathologies (Cercospora leaf spot and Common rust) sit adjacent in the projection and account '
     'for the largest share of the residual novel-class errors, which is the expected confusion pattern '
-    'because both diseases share a chlorotic-lesion visual signature on a similar leaf substrate. The '
+    'because both diseases present as small, repeating foliar lesions on morphologically similar maize leaves. The '
     'remaining five novel classes form clusters that are well separated from each other and from the '
     'corn pair, consistent with the near-perfect 5-shot accuracy of 96.83%.'
 )

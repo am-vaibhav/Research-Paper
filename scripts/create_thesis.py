@@ -1029,7 +1029,8 @@ add_para_with_cites(
     'Given the backbone feature extractor f_θ with parameters θ and a projection network g_φ '
     'with parameters φ, the embedding of an image x is computed as z = g_φ(f_θ(x)). '
     'The projection head consists of two linear layers with batch normalization and ReLU activation, '
-    'mapping the 576-dimensional backbone features to a 128-dimensional embedding space.'
+    'mapping the 576-dimensional backbone features to a 128-dimensional embedding space. The overall '
+    'pipeline is illustrated in Figure 3.1.'
 )
 
 add_figure_placeholder('Figure 3.1',
@@ -1064,7 +1065,8 @@ add_normal_para(
     'We train the model using the episodic training paradigm, where each training iteration simulates '
     'a few-shot classification task. In each episode, N classes are randomly sampled from C_base, and '
     'K + Q images are randomly selected for each class. The first K images form the support set, and '
-    'the remaining Q images form the query set. We use 100 episodes per epoch with N=5, K=5, and Q=15.',
+    'the remaining Q images form the query set. We use 100 episodes per epoch with N=5, K=5, and Q=15. '
+    'Figure 3.2 summarises the episodic sampling and prototype-computation flow.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1105,7 +1107,8 @@ add_para_with_cites(
     'this helps for two reasons: it pushes the embedding to stay informative when only part of the '
     'leaf is visible (occlusion by other foliage, hand, or shadow), and it synthesises intermediate '
     'cases where two disease signatures are co-present on one leaf — a situation that appears in '
-    'practice but is absent from the PlantVillage splits.'
+    'practice but is absent from the PlantVillage splits. Figure 3.3 shows a representative CutMix '
+    'output on a diseased/healthy Apple leaf pair.'
 )
 
 add_figure_placeholder('Figure 3.3',
@@ -1137,6 +1140,13 @@ add_para_with_cites(
     'complex backgrounds, varying illumination, and multiple leaves per image, making it a '
     'realistic proxy for smartphone-based field deployment. Cross-domain results are reported '
     'in Section 4.5.'
+)
+
+add_normal_para(
+    'Figure 4.1 reports the per-class image count across all 38 PlantVillage classes colour-coded '
+    'by few-shot split, and Figure 4.2 shows one representative leaf image from each of the three '
+    'splits (base, validation, novel).',
+    12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
 add_figure_placeholder('Figure 4.1',
@@ -1259,7 +1269,8 @@ add_normal_para(
     'exhibit substantially greater variability: complex backgrounds, variable illumination, '
     'occlusions, and multiple leaves per image. We apply the standard few-shot protocol — 600 '
     'episodes, N=5 way, K ∈ {1, 5, 10} — with no further training on PlantDoc, measuring pure '
-    'zero-fine-tune transfer.',
+    'zero-fine-tune transfer. Table 4.3 reports the resulting accuracies and their drop relative '
+    'to the matching shot count on PlantVillage novel classes.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1402,14 +1413,16 @@ add_section_heading('5.3', 'Embedding Space Analysis')
 
 add_para_with_cites(
     'We visualize the learned embedding space using t-SNE{20} dimensionality reduction applied to embeddings '
-    'from novel class images. The visualization shows well-separated clusters for each disease class, '
-    'indicating that the model learns discriminative representations even for classes never encountered '
-    'during training. Inter-cluster distances correlate with visual similarity between diseases: the two '
-    'corn pathologies (Cercospora leaf spot and Common rust) sit adjacent in the projection and account '
-    'for the largest share of the residual novel-class errors, which is the expected confusion pattern '
-    'because both diseases present as small, repeating foliar lesions on morphologically similar maize leaves. The '
-    'remaining five novel classes form clusters that are well separated from each other and from the '
-    'corn pair, consistent with the near-perfect 5-shot accuracy of 96.83%.'
+    'from novel class images. Figure 5.2 shows the resulting projection. The visualisation shows '
+    'well-separated clusters for each disease class, indicating that the model learns discriminative '
+    'representations even for classes never encountered during training. Inter-cluster distances '
+    'correlate with visual similarity between diseases: the two corn pathologies (Cercospora leaf spot '
+    'and Common rust) sit adjacent in the projection and account for the largest share of the residual '
+    'novel-class errors, which is the expected confusion pattern because both diseases present as '
+    'small, repeating foliar lesions on morphologically similar maize leaves. The remaining five '
+    'novel classes form clusters that are well separated from each other and from the corn pair, '
+    'consistent with the near-perfect 5-shot accuracy of 96.83%. Figure 5.3 plots the episodic training '
+    'trajectory from which this embedding was learned.'
 )
 
 add_figure_placeholder('Figure 5.2',
@@ -1429,10 +1442,10 @@ add_normal_para(
 )
 
 make_table(
-    ['Format', 'Model Size', 'Mean Latency', 'P95 Latency'],
+    ['Format', 'Model Size', 'Mean Latency', 'P95 Latency', 'P99 Latency'],
     [
-        ['ONNX (CPU)', '4.5 MB', '1.9 ms', '2.3 ms'],
-        ['TorchScript (CPU)', '4.8 MB', '—', '—'],
+        ['ONNX (CPU)',        '4.5 MB', '1.9 ms', '2.3 ms', '2.8 ms'],
+        ['TorchScript (CPU)', '4.8 MB', '5.7 ms', '6.2 ms', '—'],
     ],
     'Deployment benchmarks for the exported model. Latency measured on CPU over 100 runs after 10 warmup runs.',
     '5.2'
@@ -1441,8 +1454,10 @@ make_table(
 add_normal_para(
     'Table 5.2 confirms that the model meets the target deployment constraints. At 4.5 MB, the '
     'exported ONNX model is small enough for mobile distribution. CPU inference latency averages '
-    '1.9 ms per image (P95: 2.3 ms), roughly two orders of magnitude below the 200 ms target for '
-    'real-time interactive use. On-device smartphone benchmarks (Snapdragon-class processors) '
+    '1.9 ms per image (P95 2.3 ms, P99 2.8 ms), roughly two orders of magnitude below the 200 ms '
+    'target for real-time interactive use. The ONNX export is also about 3× faster than the '
+    'TorchScript export of the same model (5.7 ms mean / 6.2 ms P95), confirming ONNX Runtime as '
+    'the right deployment path. On-device smartphone benchmarks (Snapdragon-class processors) '
     'remain as future work.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )

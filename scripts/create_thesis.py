@@ -892,8 +892,8 @@ add_section_heading('2.1', 'Deep Learning for Crop Disease Detection')
 
 add_para_with_cites(
     'The application of deep learning to automated plant disease identification has seen rapid growth since the '
-    'seminal work of Mohanty et al.{1}, who demonstrated that convolutional neural networks could classify 26 diseases '
-    'reporting 99.35% top-1 accuracy over 26 disease categories across 14 host species on the PlantVillage dataset. Subsequent studies by Ferentinos{5} '
+    'seminal work of Mohanty et al.{1}, who achieved 99.35% top-1 accuracy on the PlantVillage dataset '
+    'covering 26 diseases across 14 host species. Subsequent studies by Ferentinos{5} '
     'extended this work to 58 disease classes, achieving 99.53% accuracy using VGG and AlexNet architectures. '
     'Too et al.{6} conducted a comparative study showing that DenseNet-121 outperformed VGG-16, Inception-V4, and '
     'ResNet-152, achieving 99.75% accuracy with fewer parameters due to feature reuse.'
@@ -953,7 +953,7 @@ add_section_heading('2.3', 'Few-Shot Learning in Agriculture')
 
 add_para_with_cites(
     'The application of few-shot learning to agricultural image classification remains relatively underexplored. '
-    'Li et al.{13} applied MAML to plant disease recognition and reported improvements over standard fine-tuning '
+    'Recent surveys{13} discuss the application of MAML and other meta-learning methods to plant disease recognition, reporting consistent improvements over standard fine-tuning '
     'with limited data. Argueso et al.{14} demonstrated that prototypical networks outperformed conventional '
     'classifiers in scenarios with fewer than 20 images per class. Nuthalapati and Tunga{15} introduced a '
     'multi-domain few-shot benchmark for agricultural applications, highlighting the need for domain-specific '
@@ -1149,8 +1149,8 @@ add_figure_placeholder('Figure 4.2',
 add_section_heading('4.2', 'Experimental Setup')
 
 add_normal_para(
-    'We partition the 38 PlantVillage classes into 24 base classes (63%), 7 validation classes (18%), '
-    'and 7 novel classes (19%) using a fixed random seed for reproducibility. The class assignment is '
+    'We partition the 38 PlantVillage classes into 24 base classes (~63%), 7 validation classes (~18%), '
+    'and 7 novel classes (~18%) using a fixed random seed for reproducibility. The class assignment is '
     'stratified to ensure representation of both healthy and diseased categories across all splits. '
     'Critically, no images from novel classes are used during training or validation, ensuring that '
     'novel class evaluation tests true few-shot generalization.',
@@ -1365,8 +1365,8 @@ add_para_with_cites(
     'contribute most to the model\'s classification decisions. For a prototypical network, the natural '
     '"class score" is the log-softmax of negative squared Euclidean distances to the 38 class prototypes, '
     'evaluated at the true class — i.e. the standard ProtoNet classification loss. We backpropagate this '
-    'score through the network and compute the gradient-weighted sum of the activation map at MobileNetV3-'
-    'Small at the last convolutional block operating at 14 × 14 spatial resolution (the subsequent block downsamples '
+    'score through the network and compute the gradient-weighted sum of the activation map of '
+    'MobileNetV3-Small\'s last convolutional block operating at 14 × 14 spatial resolution (the subsequent block downsamples '
     'to 7 × 7, which produces heatmaps too coarse for interpretable overlays).'
 )
 
@@ -1416,7 +1416,7 @@ add_figure_placeholder('Figure 5.2',
     'tsne_embeddings.png')
 
 add_figure_placeholder('Figure 5.3',
-    'Episodic training trajectory over 50 epochs (100 episodes per epoch). (a) Training loss decreases from 0.76 at epoch 1 to a minimum of 0.31 at epoch 36 (final-epoch loss 0.37). (b) Training (blue) and validation (red) 5-way 5-shot accuracy; the best validation accuracy of 95.89% is reached at epoch 37 (dashed marker).',
+    'Episodic training trajectory over 50 epochs (100 episodes per epoch). (a) Training loss decreases from 0.76 at epoch 1 to a minimum of 0.30 at epoch 36 (final-epoch loss 0.37). (b) Training (blue) and validation (red) 5-way 5-shot accuracy; the best validation accuracy of 95.89% is reached at epoch 37 (dashed marker).',
     'training_curves.png')
 
 add_section_heading('5.4', 'Deployment Analysis')

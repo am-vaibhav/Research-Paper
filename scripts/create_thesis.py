@@ -348,7 +348,7 @@ add_centered_para('in', 12, False, space_after=6)
 add_centered_para('Artificial Intelligence & Data Science Engineering', 12, True, space_after=36)
 
 add_centered_para('Indian Institute of Technology Patna', 14, True, space_after=12)
-add_centered_para('November 2026', 12, False, space_after=24)
+add_centered_para('December 2026', 12, False, space_after=24)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -384,7 +384,7 @@ add_normal_para(
 )
 
 committee = [
-    ('Mr. Pawan Kumar Rai',       'Supervisor', '29/11/2026'),
+    ('Mr. Pawan Kumar Rai',       'Supervisor', '15/12/2026'),
     ('_________________________', 'Member',     '_________________'),
     ('_________________________', 'Member',     '_________________'),
     ('_________________________', 'Member',     '_________________'),
@@ -483,7 +483,7 @@ r.font.size = Pt(12)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-r = p.add_run('Date: 29/11/2026')
+r = p.add_run('Date: 15/12/2026')
 r.font.name = 'Times New Roman'
 r.font.size = Pt(12)
 
@@ -541,7 +541,7 @@ r.font.name = 'Times New Roman'; r.font.size = Pt(12)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-r = p.add_run('Date: 30/11/2026')
+r = p.add_run('Date: 15/12/2026')
 r.font.name = 'Times New Roman'; r.font.size = Pt(12)
 
 doc.add_page_break()

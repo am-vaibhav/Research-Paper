@@ -328,27 +328,35 @@ def make_table(headers, rows, caption_text, table_num):
 # TITLE PAGE (no page number)
 # ================================================================
 
-for _ in range(4):
+for _ in range(2):
     doc.add_paragraph()
 
-add_centered_para('ARTIFICIAL INTELLIGENCE BASED EARLY DETECTION', 16, True, space_after=6)
-add_centered_para('OF CROP DISEASES FROM SMARTPHONE IMAGES', 16, True, space_after=6)
-add_centered_para('USING FEW-SHOT LEARNING', 16, True, space_after=36)
+add_centered_para('ARTIFICIAL INTELLIGENCE BASED EARLY DETECTION', 16, True, space_after=3)
+add_centered_para('OF CROP DISEASES FROM SMARTPHONE IMAGES', 16, True, space_after=3)
+add_centered_para('USING FEW-SHOT LEARNING', 16, True, space_after=18)
 
-add_centered_para('A Thesis', 14, False, space_after=6)
-add_centered_para('Presented to', 14, False, space_after=6)
-add_centered_para('The Academic Faculty', 14, False, space_after=24)
+add_centered_para('A Thesis', 14, False, space_after=3)
+add_centered_para('Presented to', 14, False, space_after=3)
+add_centered_para('The Academic Faculty', 14, False, space_after=12)
 
-add_centered_para('by', 14, False, space_after=12)
-add_centered_para('Vaibhav Kumar', 14, True, space_after=24)
+add_centered_para('by', 14, False, space_after=6)
+add_centered_para('Vaibhav Kumar', 14, True, space_after=12)
 
-add_centered_para('In Partial Fulfillment', 12, False, space_after=6)
-add_centered_para('of the Requirements for the M. Tech. Degree', 12, False, space_after=6)
-add_centered_para('in', 12, False, space_after=6)
-add_centered_para('Artificial Intelligence & Data Science Engineering', 12, True, space_after=36)
+add_centered_para('In Partial Fulfillment', 12, False, space_after=3)
+add_centered_para('of the Requirements for the M. Tech. Degree', 12, False, space_after=3)
+add_centered_para('in', 12, False, space_after=3)
+add_centered_para('Artificial Intelligence & Data Science Engineering', 12, True, space_after=6)
 
-add_centered_para('Indian Institute of Technology Patna', 14, True, space_after=12)
-add_centered_para('December 2026', 12, False, space_after=24)
+# IIT Patna emblem — per format template, centered between degree and institute lines
+_logo_path = os.path.join(FIGURES_DIR, 'iit_patna_logo.jpg')
+if os.path.isfile(_logo_path):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run().add_picture(_logo_path, width=Inches(1.25))
+    p.paragraph_format.space_after = Pt(3)
+
+add_centered_para('Indian Institute of Technology Patna', 14, True, space_after=6)
+add_centered_para('December 2026', 12, False, space_after=12)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER

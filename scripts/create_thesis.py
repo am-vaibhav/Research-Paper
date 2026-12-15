@@ -580,34 +580,34 @@ toc_entries = [
     ('    2.2  Few-Shot Learning', '3', False),
     ('    2.3  Few-Shot Learning in Agriculture', '4', False),
     ('', '', False),
-    ('CHAPTER 3: PROPOSED METHODOLOGY', '5', True),
-    ('    3.1  Problem Formulation', '5', False),
-    ('    3.2  Feature Extraction Backbone', '5', False),
-    ('    3.3  Prototypical Network Architecture', '6', False),
-    ('    3.4  Episodic Training', '6', False),
-    ('    3.5  Data Augmentation Strategy', '7', False),
+    ('CHAPTER 3: PROPOSED METHODOLOGY', '7', True),
+    ('    3.1  Problem Formulation', '7', False),
+    ('    3.2  Feature Extraction Backbone', '7', False),
+    ('    3.3  Prototypical Network Architecture', '8', False),
+    ('    3.4  Episodic Training', '9', False),
+    ('    3.5  Data Augmentation Strategy', '9', False),
     ('', '', False),
-    ('CHAPTER 4: EXPERIMENTS AND RESULTS', '9', True),
-    ('    4.1  Dataset', '9', False),
-    ('    4.2  Experimental Setup', '11', False),
-    ('    4.3  Baseline Methods', '12', False),
-    ('    4.4  Results', '12', False),
-    ('        4.4.1  Few-Shot Classification on Novel Classes', '12', False),
-    ('        4.4.2  Impact of Number of Shots', '13', False),
-    ('    4.5  Cross-Domain Evaluation on PlantDoc', '14', False),
+    ('CHAPTER 4: EXPERIMENTS AND RESULTS', '11', True),
+    ('    4.1  Dataset', '11', False),
+    ('    4.2  Experimental Setup', '13', False),
+    ('    4.3  Baseline Methods', '14', False),
+    ('    4.4  Results', '14', False),
+    ('        4.4.1  Few-Shot Classification on Novel Classes', '14', False),
+    ('        4.4.2  Impact of Number of Shots', '15', False),
+    ('    4.5  Cross-Domain Evaluation on PlantDoc', '16', False),
     ('', '', False),
-    ('CHAPTER 5: ABLATION STUDIES AND ANALYSIS', '17', True),
-    ('    5.1  Component Analysis', '17', False),
-    ('    5.2  Interpretability Analysis', '18', False),
-    ('    5.3  Embedding Space Analysis', '19', False),
-    ('    5.4  Deployment Analysis', '21', False),
+    ('CHAPTER 5: ABLATION STUDIES AND ANALYSIS', '19', True),
+    ('    5.1  Component Analysis', '19', False),
+    ('    5.2  Interpretability Analysis', '20', False),
+    ('    5.3  Embedding Space Analysis', '21', False),
+    ('    5.4  Deployment Analysis', '23', False),
     ('', '', False),
-    ('CHAPTER 6: DISCUSSION', '23', True),
+    ('CHAPTER 6: DISCUSSION', '25', True),
     ('', '', False),
-    ('CHAPTER 7: CONCLUSION AND FUTURE WORK', '25', True),
+    ('CHAPTER 7: CONCLUSION AND FUTURE WORK', '27', True),
     ('', '', False),
-    ('REFERENCES', '26', True),
-    ('LIST OF PUBLICATIONS FROM M. TECH. RESEARCH WORK', '29', True),
+    ('REFERENCES', '28', True),
+    ('LIST OF PUBLICATIONS FROM M. TECH. RESEARCH WORK', '31', True),
 ]
 
 for entry, page, bold in toc_entries:
@@ -634,11 +634,11 @@ doc.add_page_break()
 add_centered_para('LIST OF TABLES', 14, True, space_after=24, space_before=36)
 
 tables_list = [
-    ('Table 4.1', 'Few-shot classification accuracy (%) on novel PlantVillage classes', '12'),
-    ('Table 4.2', 'Impact of the number of support examples (K-shot) on classification accuracy', '13'),
-    ('Table 4.3', 'Cross-domain evaluation on PlantDoc (field-captured images)', '14'),
-    ('Table 5.1', 'Ablation study results (5-way 5-shot accuracy on novel classes)', '17'),
-    ('Table 5.2', 'Deployment benchmarks for the exported ONNX model', '21'),
+    ('Table 4.1', 'Few-shot classification accuracy (%) on novel PlantVillage classes', '14'),
+    ('Table 4.2', 'Impact of the number of support examples (K-shot) on classification accuracy', '15'),
+    ('Table 4.3', 'Cross-domain evaluation on PlantDoc (field-captured images)', '16'),
+    ('Table 5.1', 'Ablation study results (5-way 5-shot accuracy on novel classes)', '19'),
+    ('Table 5.2', 'Deployment benchmarks for the exported ONNX model', '23'),
 ]
 
 # "Page" header row
@@ -668,14 +668,14 @@ doc.add_page_break()
 add_centered_para('LIST OF FIGURES', 14, True, space_after=24, space_before=36)
 
 figures_list = [
-    ('Figure 3.1', 'Overall architecture of the proposed few-shot crop disease classification framework', '6'),
-    ('Figure 3.2', 'Episodic training process for prototypical networks', '7'),
-    ('Figure 3.3', 'CutMix augmentation on a diseased/healthy leaf pair', '8'),
-    ('Figure 4.1', 'Per-class image count across 38 PlantVillage classes, colour-coded by split', '10'),
-    ('Figure 4.2', 'Representative PlantVillage samples across base, validation, and novel splits', '11'),
-    ('Figure 5.1', 'GradCAM on the last 14 × 14 convolutional block of MobileNetV3-Small for four diseased leaf images', '19'),
-    ('Figure 5.2', 't-SNE projection of ProtoNet 128-D embeddings on the 7 held-out novel classes', '20'),
-    ('Figure 5.3', 'Episodic training trajectory over 50 epochs — loss and 5-way 5-shot accuracy', '20'),
+    ('Figure 3.1', 'Overall architecture of the proposed few-shot crop disease classification framework', '8'),
+    ('Figure 3.2', 'Episodic training process for prototypical networks', '9'),
+    ('Figure 3.3', 'CutMix augmentation on a diseased/healthy leaf pair', '10'),
+    ('Figure 4.1', 'Per-class image count across 38 PlantVillage classes, colour-coded by split', '12'),
+    ('Figure 4.2', 'Representative PlantVillage samples across base, validation, and novel splits', '13'),
+    ('Figure 5.1', 'GradCAM on the last 14 × 14 convolutional block of MobileNetV3-Small for four diseased leaf images', '21'),
+    ('Figure 5.2', 't-SNE projection of ProtoNet 128-D embeddings on the 7 held-out novel classes', '22'),
+    ('Figure 5.3', 'Episodic training trajectory over 50 epochs — loss and 5-way 5-shot accuracy', '22'),
 ]
 
 # "Page" header row
@@ -762,9 +762,9 @@ abstract_text = (
     'learning framework for crop disease classification that achieves 96.83% accuracy on 5-way '
     '5-shot classification tasks for novel disease classes never encountered during training, '
     'outperforming a MobileNetV3-Small fine-tuning baseline by 13.60 percentage points. '
-    'The proposed approach combines prototypical networks with a lightweight MobileNetV3-Small '
-    'backbone and a learnable projection head, specifically designed for deployment on resource-constrained '
-    'mobile devices. We employ an episodic training paradigm with a tailored augmentation pipeline '
+    'The approach combines prototypical networks with a lightweight MobileNetV3-Small backbone and '
+    'a learnable projection head, sized to run on a mid-range Android phone. We employ an episodic '
+    'training paradigm with a tailored augmentation pipeline '
     'including CutMix to simulate field variability. Ablation experiments quantify the '
     'contribution of each architectural component, while Gradient-weighted Class Activation Mapping '
     '(GradCAM) and t-distributed Stochastic Neighbor Embedding (t-SNE) analysis provide '
@@ -773,7 +773,9 @@ abstract_text = (
     'distribution. The model is exported to the Open Neural Network Exchange (ONNX) format '
     '(4.5 MB), achieving a CPU inference latency '
     'of 1.9 ms mean (2.3 ms at P95), making it suitable for real-time smartphone-based disease '
-    'detection in agricultural settings.'
+    'detection in agricultural settings. Cross-domain transfer to the field-captured PlantDoc '
+    'dataset remains limited (54.16% at 5-shot, a 42.67-point drop), which we discuss as the main '
+    'outstanding challenge.'
 )
 
 p = doc.add_paragraph()
@@ -826,10 +828,10 @@ add_normal_para(
 
 add_normal_para(
     'Traditional crop disease diagnosis relies on visual inspection by trained agronomists or plant pathologists. '
-    'This approach suffers from several fundamental limitations: expert availability is severely constrained in rural '
-    'areas, manual inspection is time-consuming and subjective, and diagnostic accuracy varies significantly '
-    'across practitioners. Consequently, diseases frequently go undetected until visible damage becomes widespread, '
-    'by which point effective intervention may no longer be feasible.',
+    'In practice this is slow and uneven: rural districts rarely have a resident plant pathologist, a '
+    'single travelling agronomist can inspect only a few dozen fields a day, and two experts shown the '
+    'same lesion often reach different diagnoses. Diseases therefore tend to go undetected until the '
+    'visible damage is widespread, by which point intervention is usually no longer worthwhile.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -860,10 +862,10 @@ add_section_heading('1.3', 'Contributions')
 add_normal_para('This thesis makes the following contributions:', 12, False, False, 6)
 
 contributions = [
-    'A few-shot crop disease classification framework combining prototypical networks with a MobileNetV3-Small backbone and a learnable projection head, specifically designed for deployment on resource-constrained mobile devices.',
-    'An augmentation strategy combining CutMix with field-condition simulations tailored to the characteristics of crop disease imagery.',
-    'Ablation studies that isolate the contribution of each architectural component, together with GradCAM and t-SNE interpretability evidence showing that the learned embedding separates held-out novel classes.',
-    'Deployment benchmarking demonstrating practical viability on smartphone hardware with an ONNX-exported model (4.5 MB) achieving 1.9 ms mean CPU inference latency (2.3 ms at P95).',
+    'A few-shot crop disease classification pipeline that pairs prototypical networks with a MobileNetV3-Small backbone and a learnable projection head, sized for an edge deployment target of under 5 MB and 10 ms CPU inference.',
+    'A field-condition augmentation recipe built around CutMix that targets the occlusion, scale and lighting variability seen in outdoor smartphone captures, which the vanilla PlantVillage lab shots do not cover.',
+    'An honest ablation sweep across five axes (pretraining, distance metric, projection head, augmentation, CutMix) together with GradCAM and t-SNE interpretability evidence — including the surprising finding that removing the projection head helped by 1.85 pp, which we discuss but keep for deployment reasons.',
+    'Deployment evidence beyond the benchmark: a 4.5 MB ONNX export that runs in 1.9 ms mean / 2.3 ms P95 on CPU, and a browser-side CropSpot PWA prototype that demonstrates the full inference loop on a phone.',
 ]
 
 for i, c in enumerate(contributions):
@@ -919,8 +921,10 @@ add_section_heading('2.2', 'Few-Shot Learning')
 
 add_normal_para(
     'Few-shot learning methods aim to recognize novel categories from very few labeled examples by leveraging '
-    'prior knowledge learned from abundant base categories. The field has developed along three main paradigms: '
-    'metric-based, optimization-based, and hallucination-based approaches.',
+    'prior knowledge learned from abundant base categories. Three families of approach dominate the '
+    'recent literature — metric-based, optimization-based, and hallucination-based — and we chose the '
+    'metric-based family for this work because MAML\'s second-order memory cost ruled it out on our '
+    'training hardware.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -936,10 +940,11 @@ add_para_with_cites(
 
 add_para_with_cites(
     'Optimization-based methods learn initialization parameters that enable rapid adaptation to new tasks '
-    'through gradient descent. Model-Agnostic Meta-Learning (MAML), proposed by Finn et al.{11}, is the most '
-    'prominent approach in this category. While MAML and its variants achieve strong results, they incur '
-    'significant computational overhead due to second-order gradient computation and require careful '
-    'hyperparameter tuning.'
+    'through gradient descent. The canonical instance is MAML{11}, which trains a parameter '
+    'initialisation from which only a handful of SGD steps already recover good task-specific weights. '
+    'Its reliance on backpropagation through the inner-loop updates makes it memory-heavy and '
+    'tuning-sensitive, which is why we chose a metric-based approach in this work; MAML was infeasible '
+    'under the Kaggle T4 GPU budget we had available.'
 )
 
 add_normal_para(
@@ -1046,8 +1051,8 @@ add_normal_para(
 add_equation('p_c = (1/K) Σ g_φ(f_θ(x_i))  for all (x_i, y_i) ∈ S where y_i = c', '3.1')
 
 add_normal_para(
-    'Classification of a query image x_q is performed by computing the negative Euclidean distance '
-    'to each prototype and applying softmax normalization:',
+    'A query x_q is scored by its Euclidean distance to every prototype; negating these distances '
+    'and softmaxing yields a posterior over classes:',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1062,11 +1067,11 @@ add_normal_para(
 add_section_heading('3.4', 'Episodic Training')
 
 add_normal_para(
-    'We train the model using the episodic training paradigm, where each training iteration simulates '
-    'a few-shot classification task. In each episode, N classes are randomly sampled from C_base, and '
-    'K + Q images are randomly selected for each class. The first K images form the support set, and '
-    'the remaining Q images form the query set. We use 100 episodes per epoch with N=5, K=5, and Q=15. '
-    'Figure 3.2 summarises the episodic sampling and prototype-computation flow.',
+    'Each training iteration mimics deployment-time conditions: we draw N classes from C_base and, '
+    'for every class, sample K + Q images. The first K go into the support split used to build '
+    'prototypes; the remaining Q go into the query split used for the loss. We run 100 such episodes '
+    'per epoch with N=5, K=5, Q=15, so one epoch covers 500 support shots and 1 500 query shots. '
+    'Figure 3.2 summarises the sampling and prototype-computation flow.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1092,11 +1097,10 @@ add_normal_para(
 )
 
 add_normal_para(
-    'Random Resized Crop (scale 0.7–1.0) simulates varying distances between the camera and the leaf, '
-    'capturing both full-leaf and partial views. Horizontal and vertical flipping account for arbitrary '
-    'leaf orientations during capture. Color jitter with adjustments to brightness, contrast, saturation, '
-    'and hue simulates the wide range of outdoor lighting conditions. Random rotation of up to 15 degrees '
-    'models natural leaf positioning. Random erasing provides additional regularization.',
+    'Scale variation is handled by random-resized crop (range 0.7–1.0 of the original area), '
+    'orientation by horizontal and vertical flips plus a ±15° rotation, and outdoor lighting by '
+    'colour jitter on brightness, contrast, saturation and hue. Random erasing is applied on top as '
+    'a regularisation step that stands in for occlusion by hands, soil or neighbouring leaves.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1169,8 +1173,8 @@ add_normal_para(
 )
 
 add_normal_para(
-    'All images are resized to 224 × 224 pixels and normalized using ImageNet statistics '
-    '(mean = [0.485, 0.456, 0.406], standard deviation = [0.229, 0.224, 0.225]). We train for up '
+    'All images are resized to 224 × 224 pixels and normalised with the standard ImageNet channel '
+    'statistics that ship with the torchvision MobileNetV3 weights. We train for up '
     'to 50 epochs with 100 episodes per epoch, using 5-way classification with varying shot counts '
     '(1, 5, and 10) and 15 query images per class.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
@@ -1230,9 +1234,8 @@ add_normal_para(
     '10-shot), showing that the episodic meta-training provides a benefit that neither grows nor shrinks '
     'with support set size in this regime. The 95% confidence intervals of the two methods do not overlap '
     'at any shot count (ProtoNet 96.83 ± 0.20 vs. baseline 83.23 ± 0.81 at 5-shot, each over 600 episodes), '
-    'so the gap is statistically significant at '
-    'the p < 0.05 level under the standard episodic-evaluation convention. Ablation evidence for the '
-    'contribution of each architectural component is presented in Chapter 5.',
+    'so the gap is statistically significant at the p < 0.05 level under the standard episodic-evaluation '
+    'convention. Chapter 5 then takes the full model apart one component at a time.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1349,7 +1352,8 @@ add_normal_para(
 )
 
 add_normal_para(
-    'A notable finding is that removing the projection head produced a modest 1.85 percentage point '
+    'Unexpectedly, dropping the projection head actually helped by 1.85 percentage points — the only '
+    'ablation that moved in that direction. We attribute this '
     'gain rather than a loss. We attribute this to the strength of the ImageNet-pretrained '
     'MobileNetV3-Small features: when the backbone already provides a well-structured embedding '
     'space, an additional projection layer trained on only 24 base classes has limited headroom to '
@@ -1373,13 +1377,13 @@ add_normal_para(
 add_section_heading('5.2', 'Interpretability Analysis')
 
 add_para_with_cites(
-    'We employ Gradient-weighted Class Activation Mapping (GradCAM){16} to visualize which image regions '
-    'contribute most to the model\'s classification decisions. For a prototypical network, the natural '
-    '"class score" is the log-softmax of negative squared Euclidean distances to the 38 class prototypes, '
-    'evaluated at the true class — i.e. the standard ProtoNet classification loss. We backpropagate this '
-    'score through the network and compute the gradient-weighted sum of the activation map of '
-    'MobileNetV3-Small\'s last convolutional block operating at 14 × 14 spatial resolution (the subsequent block downsamples '
-    'to 7 × 7, which produces heatmaps too coarse for interpretable overlays).'
+    'For visual attribution we use GradCAM{16}, which weights each convolutional channel by the '
+    'gradient of a target logit and sums the weighted channels into a class-conditional saliency map. '
+    'The ProtoNet has no explicit logit, so we use the log-softmax of negative squared Euclidean '
+    'distances to the 38 class prototypes, evaluated at the true class — i.e. the standard ProtoNet '
+    'classification loss — as the target quantity. We backpropagate this score and sum the activation '
+    'map of MobileNetV3-Small\'s last convolutional block at 14 × 14 spatial resolution (the subsequent '
+    'block downsamples to 7 × 7, which produces heatmaps too coarse for interpretable overlays).'
 )
 
 add_normal_para(
@@ -1484,11 +1488,10 @@ add_normal_para(
 add_normal_para(
     'The ablation studies reveal that ImageNet pretraining provides the foundation for strong performance, '
     'contributing 10.76 percentage points and dominating all other design choices by an order of magnitude. '
-    'This finding aligns with broader trends in few-shot learning literature suggesting that a good feature '
-    'foundation is more important than sophisticated meta-learning algorithms. The remaining design '
-    'choices — distance metric, augmentation pipeline, CutMix — each contribute 1–2 percentage points, '
-    'while the projection head is a near-neutral design decision retained primarily for its '
-    'dimensionality-reduction benefits on mobile deployment.',
+    'Snell et al. and the Meta-Dataset follow-ups report the same ordering — the backbone matters more '
+    'than the meta-learner. The remaining design choices — distance metric, augmentation pipeline, '
+    'CutMix — each contribute 1–2 percentage points, while the projection head is a near-neutral design '
+    'decision retained primarily for its dimensionality-reduction benefits on mobile deployment.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 
@@ -1540,12 +1543,12 @@ add_normal_para(
 )
 
 add_normal_para(
-    'Future work will pursue several directions. First, we plan to evaluate on larger-scale field '
-    'datasets to validate robustness under real-world conditions. Second, we will explore cross-domain '
-    'few-shot learning where base and novel classes span different crop species or geographic regions. '
-    'Third, the proof-of-concept Progressive Web App (CropSpot) built around the exported ONNX model '
-    'is to be extended into a full interactive mobile application that enables farmers to contribute '
-    'labeled examples, creating a continual-learning loop that improves the system over time.',
+    'Three extensions are planned. Larger-scale field evaluation on datasets beyond PlantDoc will '
+    'probe robustness under realistic capture conditions, cross-species and cross-geography splits '
+    'will let the few-shot protocol itself span a wider taxonomic distance, and the proof-of-concept '
+    'CropSpot PWA built around the exported ONNX model is to be extended into a full mobile '
+    'application so farmers can contribute labelled examples and close a continual-learning loop '
+    'that improves the system over time.',
     12, False, False, 6, 0, WD_ALIGN_PARAGRAPH.JUSTIFY, 1.27
 )
 

@@ -173,13 +173,14 @@ def set_cell_shading(cell, color):
     cell._tc.get_or_add_tcPr().append(shading_elm)
 
 
-def add_centered_para(text, size=12, bold=False, space_after=0, space_before=0, caps=False):
+def add_centered_para(text, size=12, bold=False, space_after=0, space_before=0, caps=False, underline=False):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run(text.upper() if caps else text)
     r.font.name = 'Times New Roman'
     r.font.size = Pt(size)
     r.bold = bold
+    r.underline = underline
     p.paragraph_format.space_after = Pt(space_after)
     p.paragraph_format.space_before = Pt(space_before)
     return p
@@ -208,9 +209,11 @@ def add_chapter_heading(chapter_num, title):
 
 
 def add_section_heading(number, title):
+    # Manual template p.32 shows section numbers with a trailing period ("1.1.").
+    num = number if number.endswith('.') else f'{number}.'
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    r = p.add_run(f'{number}  {title}')
+    r = p.add_run(f'{num}  {title}')
     r.font.name = 'Times New Roman'
     r.font.size = Pt(12)
     r.bold = True
@@ -221,9 +224,11 @@ def add_section_heading(number, title):
 
 
 def add_subsection_heading(number, title):
+    # Manual template p.32 shows subsection numbers with a trailing period ("1.1.1.").
+    num = number if number.endswith('.') else f'{number}.'
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    r = p.add_run(f'{number}  {title}')
+    r = p.add_run(f'{num}  {title}')
     r.font.name = 'Times New Roman'
     r.font.size = Pt(12)
     r.bold = True
@@ -397,33 +402,37 @@ for _ in range(2):
     doc.add_paragraph()
 
 add_centered_para('INDIAN INSTITUTE OF TECHNOLOGY PATNA', 14, True, space_after=24)
-add_centered_para('Evaluation Committee Approval', 14, True, space_after=6)
+# "Evaluation Committee Approval" is bold + underlined per manual p.5 template.
+add_centered_para('Evaluation Committee Approval', 14, True, space_after=6, underline=True)
 add_centered_para('of a Thesis submitted by', 12, False, space_after=12)
-add_centered_para('VAIBHAV KUMAR', 14, True, space_after=24)
+# Student name in All CAPS + underlined per manual p.5 template.
+add_centered_para('VAIBHAV KUMAR', 14, True, space_after=24, underline=True)
 
 add_normal_para(
     'The thesis of Vaibhav Kumar has been read, found satisfactory and approved by the following DPPC committee members.',
-    12, False, False, 24, 0, WD_ALIGN_PARAGRAPH.JUSTIFY
+    12, False, False, 18, 0, WD_ALIGN_PARAGRAPH.JUSTIFY
 )
 
+# 7-row committee table per manual template p.5: Supervisor + Co-Supervisor + 5 Members.
+# Name and Date on the same row, inline via tab stops.
 committee = [
-    ('Mr. Pawan Kumar Rai',       'Supervisor', '15/12/2026'),
-    ('_________________________', 'Member',     '_________________'),
-    ('_________________________', 'Member',     '_________________'),
-    ('_________________________', 'Member',     '_________________'),
+    ('1', 'Mr. Pawan Kumar Rai',       'Supervisor',    '15/12/2026'),
+    ('2', '_________________________', 'Co-Supervisor', '_________________'),
+    ('3', '_________________________', 'Member',        '_________________'),
+    ('4', '_________________________', 'Member',        '_________________'),
+    ('5', '_________________________', 'Member',        '_________________'),
+    ('6', '_________________________', 'Member',        '_________________'),
+    ('7', '_________________________', 'Member',        '_________________'),
 ]
 
-for name, role, date in committee:
+for num, name, role, date in committee:
     p = doc.add_paragraph()
-    r = p.add_run(f'Name: {name}, {role}')
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(4.5), WD_TAB_ALIGNMENT.LEFT)
+    p.paragraph_format.space_after = Pt(14)
+    p.paragraph_format.line_spacing = 1.0
+    r = p.add_run(f'Name : {num} {name}, {role}\tDate : {date}')
     r.font.name = 'Times New Roman'
     r.font.size = Pt(12)
-    p.paragraph_format.space_after = Pt(6)
-    p2 = doc.add_paragraph()
-    r2 = p2.add_run(f'Date: {date}')
-    r2.font.name = 'Times New Roman'
-    r2.font.size = Pt(12)
-    p2.paragraph_format.space_after = Pt(18)
 
 # --- end of section 0, start of prefacing matter (section 1, Roman numerals) ---
 add_next_section(doc)
@@ -464,7 +473,7 @@ doc.add_page_break()
 # CERTIFICATE
 # ================================================================
 
-add_centered_para('CERTIFICATE', 14, True, space_after=24, space_before=36)
+add_centered_para('Certificate', 14, True, space_after=24, space_before=36, underline=True)
 
 add_normal_para(
     'This is to certify that the thesis entitled "ARTIFICIAL INTELLIGENCE BASED EARLY DETECTION OF CROP DISEASES FROM SMARTPHONE IMAGES USING FEW-SHOT LEARNING", '
@@ -518,7 +527,7 @@ doc.add_page_break()
 # DECLARATION
 # ================================================================
 
-add_centered_para('DECLARATION', 14, True, space_after=24, space_before=36)
+add_centered_para('Declaration', 14, True, space_after=24, space_before=36, underline=True)
 
 add_normal_para('I certify that', 12, False, False, 12).paragraph_format.line_spacing = 1.0
 
@@ -593,38 +602,40 @@ toc_entries = [
     ('LIST OF SYMBOLS AND ABBREVIATIONS', 'viii', False),
     ('ABSTRACT', 'ix', False),
     ('', '', False),
+    # 'CHAPTERS' is a section header (underlined, no page number) per manual template p.26.
+    ('CHAPTERS', '', True),
     ('CHAPTER 1: INTRODUCTION', '1', True),
-    ('    1.1  Background and Motivation', '1', False),
-    ('    1.2  Problem Statement', '1', False),
-    ('    1.3  Contributions', '2', False),
-    ('    1.4  Organization of the Thesis', '2', False),
+    ('    1.1.  Background and Motivation', '1', False),
+    ('    1.2.  Problem Statement', '1', False),
+    ('    1.3.  Contributions', '2', False),
+    ('    1.4.  Organization of the Thesis', '2', False),
     ('', '', False),
     ('CHAPTER 2: LITERATURE REVIEW', '3', True),
-    ('    2.1  Deep Learning for Crop Disease Detection', '3', False),
-    ('    2.2  Few-Shot Learning', '3', False),
-    ('    2.3  Few-Shot Learning in Agriculture', '4', False),
+    ('    2.1.  Deep Learning for Crop Disease Detection', '3', False),
+    ('    2.2.  Few-Shot Learning', '3', False),
+    ('    2.3.  Few-Shot Learning in Agriculture', '4', False),
     ('', '', False),
     ('CHAPTER 3: PROPOSED METHODOLOGY', '7', True),
-    ('    3.1  Problem Formulation', '7', False),
-    ('    3.2  Feature Extraction Backbone', '7', False),
-    ('    3.3  Prototypical Network Architecture', '8', False),
-    ('    3.4  Episodic Training', '9', False),
-    ('    3.5  Data Augmentation Strategy', '9', False),
+    ('    3.1.  Problem Formulation', '7', False),
+    ('    3.2.  Feature Extraction Backbone', '7', False),
+    ('    3.3.  Prototypical Network Architecture', '8', False),
+    ('    3.4.  Episodic Training', '9', False),
+    ('    3.5.  Data Augmentation Strategy', '9', False),
     ('', '', False),
     ('CHAPTER 4: EXPERIMENTS AND RESULTS', '11', True),
-    ('    4.1  Dataset', '11', False),
-    ('    4.2  Experimental Setup', '13', False),
-    ('    4.3  Baseline Methods', '14', False),
-    ('    4.4  Results', '14', False),
-    ('        4.4.1  Few-Shot Classification on Novel Classes', '14', False),
-    ('        4.4.2  Impact of Number of Shots', '15', False),
-    ('    4.5  Cross-Domain Evaluation on PlantDoc', '16', False),
+    ('    4.1.  Dataset', '11', False),
+    ('    4.2.  Experimental Setup', '13', False),
+    ('    4.3.  Baseline Methods', '14', False),
+    ('    4.4.  Results', '14', False),
+    ('        4.4.1.  Few-Shot Classification on Novel Classes', '14', False),
+    ('        4.4.2.  Impact of Number of Shots', '15', False),
+    ('    4.5.  Cross-Domain Evaluation on PlantDoc', '16', False),
     ('', '', False),
     ('CHAPTER 5: ABLATION STUDIES AND ANALYSIS', '19', True),
-    ('    5.1  Component Analysis', '19', False),
-    ('    5.2  Interpretability Analysis', '20', False),
-    ('    5.3  Embedding Space Analysis', '21', False),
-    ('    5.4  Deployment Analysis', '23', False),
+    ('    5.1.  Component Analysis', '19', False),
+    ('    5.2.  Interpretability Analysis', '20', False),
+    ('    5.3.  Embedding Space Analysis', '21', False),
+    ('    5.4.  Deployment Analysis', '23', False),
     ('', '', False),
     ('CHAPTER 6: DISCUSSION', '25', True),
     ('', '', False),
@@ -637,6 +648,19 @@ toc_entries = [
 for entry, page, bold in toc_entries:
     if not entry:
         doc.add_paragraph().paragraph_format.space_after = Pt(2)
+        continue
+    # Special case: 'CHAPTERS' is the underlined section header per template p.26
+    # — no page number, no dot leader, left-aligned.
+    if entry == 'CHAPTERS' and not page:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(6)
+        p.paragraph_format.space_after = Pt(6)
+        p.paragraph_format.line_spacing = 1.0
+        r = p.add_run(entry)
+        r.font.name = 'Times New Roman'
+        r.font.size = Pt(12)
+        r.bold = True
+        r.underline = True
         continue
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(3)

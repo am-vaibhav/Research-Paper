@@ -414,25 +414,59 @@ add_normal_para(
 )
 
 # 7-row committee table per manual template p.5: Supervisor + Co-Supervisor + 5 Members.
-# Name and Date on the same row, inline via tab stops.
+# Borderless 2-column table so long underscore placeholders never force the Date
+# field to wrap to the next line. Col 1 holds Name + role, Col 2 holds the Date.
 committee = [
-    ('1', 'Mr. Pawan Kumar Rai',       'Supervisor',    '15/12/2026'),
-    ('2', '_________________________', 'Co-Supervisor', '_________________'),
-    ('3', '_________________________', 'Member',        '_________________'),
-    ('4', '_________________________', 'Member',        '_________________'),
-    ('5', '_________________________', 'Member',        '_________________'),
-    ('6', '_________________________', 'Member',        '_________________'),
-    ('7', '_________________________', 'Member',        '_________________'),
+    ('1', 'Mr. Pawan Kumar Rai',  'Supervisor',    '15/12/2026'),
+    ('2', '_______________',      'Co-Supervisor', '____________'),
+    ('3', '_______________',      'Member',        '____________'),
+    ('4', '_______________',      'Member',        '____________'),
+    ('5', '_______________',      'Member',        '____________'),
+    ('6', '_______________',      'Member',        '____________'),
+    ('7', '_______________',      'Member',        '____________'),
 ]
 
-for num, name, role, date in committee:
-    p = doc.add_paragraph()
-    p.paragraph_format.tab_stops.add_tab_stop(Inches(4.5), WD_TAB_ALIGNMENT.LEFT)
-    p.paragraph_format.space_after = Pt(14)
-    p.paragraph_format.line_spacing = 1.0
-    r = p.add_run(f'Name : {num} {name}, {role}\tDate : {date}')
-    r.font.name = 'Times New Roman'
-    r.font.size = Pt(12)
+_cmte_table = doc.add_table(rows=len(committee), cols=2)
+_cmte_table.autofit = False
+_cmte_col_widths = (Inches(4.0), Inches(1.77))
+# tblGrid widths are in dxa (twentieths of a pt), not EMU. 1 inch = 1440 dxa.
+_cmte_col_dxa = tuple(int(w.inches * 1440) for w in _cmte_col_widths)
+# Force fixed layout + explicit column widths at XML level so LibreOffice doesn't
+# autofit the columns down to content width (python-docx's cell.width alone is
+# ignored by LibreOffice when tblLayout is auto).
+_tbl_pr = _cmte_table._tbl.tblPr
+_tbl_layout = OxmlElement('w:tblLayout')
+_tbl_layout.set(qn('w:type'), 'fixed')
+_tbl_pr.append(_tbl_layout)
+_tbl_grid = _cmte_table._tbl.find(qn('w:tblGrid'))
+if _tbl_grid is not None:
+    for _gc, _dxa in zip(_tbl_grid.findall(qn('w:gridCol')), _cmte_col_dxa):
+        _gc.set(qn('w:w'), str(_dxa))
+        _gc.set(qn('w:type'), 'dxa')
+for row_idx, (num, name, role, date) in enumerate(committee):
+    row = _cmte_table.rows[row_idx]
+    row.cells[0].width = _cmte_col_widths[0]
+    row.cells[1].width = _cmte_col_widths[1]
+    # Column 1: Name + role
+    cell_name = row.cells[0]
+    cell_name.text = ''
+    p_name = cell_name.paragraphs[0]
+    p_name.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_name.paragraph_format.line_spacing = 1.0
+    p_name.paragraph_format.space_after = Pt(14)
+    r_name = p_name.add_run(f'Name : {num} {name}, {role}')
+    r_name.font.name = 'Times New Roman'
+    r_name.font.size = Pt(12)
+    # Column 2: Date
+    cell_date = row.cells[1]
+    cell_date.text = ''
+    p_date = cell_date.paragraphs[0]
+    p_date.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_date.paragraph_format.line_spacing = 1.0
+    p_date.paragraph_format.space_after = Pt(14)
+    r_date = p_date.add_run(f'Date : {date}')
+    r_date.font.name = 'Times New Roman'
+    r_date.font.size = Pt(12)
 
 # --- end of section 0, start of prefacing matter (section 1, Roman numerals) ---
 add_next_section(doc)

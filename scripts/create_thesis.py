@@ -365,7 +365,7 @@ _logo_path = os.path.join(FIGURES_DIR, 'iit_patna_logo.jpg')
 if os.path.isfile(_logo_path):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run().add_picture(_logo_path, width=Inches(1.25))
+    p.add_run().add_picture(_logo_path, width=Inches(1.5))
     p.paragraph_format.space_after = Pt(3)
 
 add_centered_para('Indian Institute of Technology Patna', 14, True, space_after=6)
@@ -584,7 +584,7 @@ _stu_sig_path = os.path.join(FIGURES_DIR, 'sig', 'student_sig.png')
 if os.path.isfile(_stu_sig_path):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    p.add_run().add_picture(_stu_sig_path, width=Inches(1.4))
+    p.add_run().add_picture(_stu_sig_path, width=Inches(1.6))
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT

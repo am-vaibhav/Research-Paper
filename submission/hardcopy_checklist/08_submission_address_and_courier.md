@@ -30,6 +30,11 @@ From:
 
 To absorb courier delays, **dispatch no later than Wednesday, 7 January 2027** using a next-day or 2-day tracked service. Within India, Blue Dart / DTDC / Delhivery / Speed Post (EMS) typically cover Patna in 2–3 business days from most metros.
 
+## Two things to confirm with CET Office / Pawan BEFORE binding
+
+- [ ] **Annexure placement:** Call or email CET Office and confirm whether Annexures I and II should be bound **before** References (per format manual §3.13 — "an appendix follows the text but precedes the references") or **after** List of Publications (common E-M.Tech convention). Binding is irreversible, so settle this before giving the pages to the binder.
+- [ ] **IPR declaration:** Ask Mr. Pawan Kumar Rai (supervisor at Autodesk) whether a separate IPR declaration letter is needed for the hardcopy, per manual §5.3 ("IPR declaration in case part of the thesis work carried out at the industry"). Annexure II + the Declaration page may already cover this, but a one-line confirmation from Pawan saves a re-submission.
+
 ## Checklist
 
 - [ ] **Courier booked with tracking** — walk-in branches of Blue Dart / DTDC / Delhivery / India Post Speed Post are all acceptable

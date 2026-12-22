@@ -29,7 +29,7 @@
 - [ ] **Thesis is free of plagiarism** (rule 5.3) — this was verified during writing; Chapter 1 §1.5 declares the plagiarism-check status
 - [ ] **No IPR / industry restrictions apply** that need a separate declaration (rule 5.3) — the project was done at Autodesk; Sir Pawan's consent letter (Annexure II) covers this. If anything needs clarification, call Sir Pawan before dispatch.
 - [ ] Previously published material permission — **not applicable** (List of Publications shows "None at the time of thesis submission"), so no permissions needed (rule 5.3)
-- [ ] Printed on the **correct paper** (A4, 80 gsm, white, opaque, single-sided) (rule 5.3) — covered in [`01`](./01_printing_specification.md)
+- [ ] Printed on the **correct paper** (A4, acid-free bond paper, >85 gsm, white, opaque, single-sided) (rules 3.2 + 5.3) — covered in [`01`](./01_printing_specification.md)
 - [ ] Nothing loose inside the bound book — no stray annotation sheets, no sticky notes, no paper clips
 
 ## Last-mile physical checks (on the packet)

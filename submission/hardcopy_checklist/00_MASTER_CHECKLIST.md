@@ -10,7 +10,7 @@
 
 ## PRINTING ([`01`](./01_printing_specification.md))
 
-- [ ] A4, 80 gsm white opaque paper
+- [ ] A4, **acid-free / acid-neutral bond paper, >85 gsm**, white, opaque (rule 3.2)
 - [ ] Single-sided (rule 3.7)
 - [ ] Fit-to-page OFF — print at 100 % actual size (1.5" left margin preserved)
 - [ ] Colour printing ON (title logo, GradCAM figures 5.1/5.2)

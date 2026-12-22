@@ -23,7 +23,7 @@ Suggested sections:
 - [ ] Same font family as the thesis body: **Times New Roman** (rule 3.8)
 - [ ] Font size ≥ 10 pt (use 10–11 pt for body, 12–14 pt for the header name)
 - [ ] Margins at least 1 inch on all sides (so it looks consistent with the bound thesis)
-- [ ] Printed single-sided on the same 80 gsm A4 paper as the thesis
+- [ ] Printed single-sided on the same acid-free bond paper (>85 gsm A4) as the thesis
 - [ ] Placed at the very end of the bound thesis, after Annexure II, after any CD/pen-drive packet
 - [ ] No ink signature required on the CV
 

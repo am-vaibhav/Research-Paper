@@ -6,12 +6,14 @@ The PDF to print is `submission/25S08RES122_Vaibhav_Kumar_MTech_Thesis.pdf` (38 
 
 ## What to tell the print shop
 
-> "Print this 38-page A4 PDF on **good-quality 80 gsm white A4 paper**, **single-sided** (one side only), **no scaling**, actual size. Preserve colour (the title-page logo and the GradCAM figures are colour)."
+> "Print this 38-page A4 PDF on **acid-free bond paper, ≥85 gsm, white A4**, **single-sided** (one side only), **no scaling**, actual size. Preserve colour (the title-page logo and the GradCAM figures are colour)."
 
 ## Checklist
 
 - [ ] Paper is A4 (21.0 × 29.7 cm) — the standard A4, not Letter (rule 3.3)
-- [ ] Paper is **80 gsm** or heavier, white, opaque
+- [ ] Paper is **acid-free / acid-neutral bond paper** (rule 3.2 — thesis must be durable for central-library archiving)
+- [ ] Paper weight is **>85 gsm** (rule 3.2 — "typically weighs greater than 85 GSM")
+- [ ] Paper is white, opaque (so single-sided print doesn't show through)
 - [ ] Print is **single-sided** (rule 3.7 — "Final copies … preferably printed on one side")
 - [ ] "Fit to page" and "Shrink oversized pages" are **OFF** in the print dialog — pages must be at 100 % actual size, so the 1.5" binding margin is preserved
 - [ ] Colour printing is enabled (title-page logo, GradCAM heatmap figures 5.1/5.2)

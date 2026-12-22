@@ -122,7 +122,7 @@ def add_next_section(doc, odd_page=False):
     return new_section
 
 
-_CITE_RE = re.compile(r'\{(\d+(?:\s*,\s*\d+)*(?:\s*-\s*\d+)?)\}')
+_CITE_RE = re.compile(r'\{(\d+(?:,\d+)*(?:-\d+)?)\}')
 
 
 def _add_superscript_cite_run(p, cite_text):
@@ -331,9 +331,19 @@ def make_table(headers, rows, caption_text, table_num):
 for _ in range(2):
     doc.add_paragraph()
 
-add_centered_para('ARTIFICIAL INTELLIGENCE BASED EARLY DETECTION', 16, True, space_after=3)
-add_centered_para('OF CROP DISEASES FROM SMARTPHONE IMAGES', 16, True, space_after=3)
-add_centered_para('USING FEW-SHOT LEARNING', 16, True, space_after=18)
+# Title in inverted pyramid with double line spacing (manual rule 1.2):
+# each line narrower than the one above, line_spacing = 2.0.
+# 14pt so the widest line fits on one visual line without auto-wrapping.
+_title_lines = [
+    'ARTIFICIAL INTELLIGENCE BASED EARLY DETECTION',
+    'OF CROP DISEASES FROM SMARTPHONE IMAGES',
+    'USING FEW-SHOT LEARNING',
+]
+for _i, _line in enumerate(_title_lines):
+    _p = add_centered_para(_line, 14, True, space_after=0)
+    _p.paragraph_format.line_spacing = 2.0
+    if _i == len(_title_lines) - 1:
+        _p.paragraph_format.space_after = Pt(24)
 
 add_centered_para('A Thesis', 14, False, space_after=3)
 add_centered_para('Presented to', 14, False, space_after=3)
@@ -343,9 +353,7 @@ add_centered_para('by', 14, False, space_after=6)
 add_centered_para('Vaibhav Kumar', 14, True, space_after=12)
 
 add_centered_para('In Partial Fulfillment', 12, False, space_after=3)
-add_centered_para('of the Requirements for the M. Tech. Degree', 12, False, space_after=3)
-add_centered_para('in', 12, False, space_after=3)
-add_centered_para('Artificial Intelligence & Data Science Engineering', 12, True, space_after=6)
+add_centered_para('of the Requirements for the M. Tech. Degree', 12, False, space_after=6)
 
 # IIT Patna emblem — per format template, centered between degree and institute lines
 _logo_path = os.path.join(FIGURES_DIR, 'iit_patna_logo.jpg')
@@ -358,24 +366,31 @@ if os.path.isfile(_logo_path):
 add_centered_para('Indian Institute of Technology Patna', 14, True, space_after=6)
 add_centered_para('December 2026', 12, False, space_after=12)
 
+# Copyright block per manual rule 2.7: © + year + name + "All Rights Reserved".
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r = p.add_run('Copyright © Vaibhav Kumar 2026')
 r.font.name = 'Times New Roman'
 r.font.size = Pt(10)
+r.bold = True
 p2 = doc.add_paragraph()
 p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r2 = p2.add_run('All Rights Reserved')
 r2.font.name = 'Times New Roman'
 r2.font.size = Pt(10)
+r2.bold = True
 
-# --- end of title page (section 0, no page number) ---
-add_next_section(doc)
-# --- start of prefacing matter (section 1, Roman numerals) ---
+# --- end of title page (stays in section 0, no page number) ---
+doc.add_page_break()
 
 
 # ================================================================
 # EVALUATION COMMITTEE APPROVAL PAGE
+# Stays inside section 0 so it carries NO printed page number, per
+# the manual: "The Acknowledgements page is the first page to bear
+# a printed page number (in Roman) and be listed in the Table of
+# Contents." The section break and Roman-numeral restart happen
+# after this page, so Acknowledgements becomes page i.
 # ================================================================
 
 for _ in range(2):
@@ -410,7 +425,8 @@ for name, role, date in committee:
     r2.font.size = Pt(12)
     p2.paragraph_format.space_after = Pt(18)
 
-doc.add_page_break()
+# --- end of section 0, start of prefacing matter (section 1, Roman numerals) ---
+add_next_section(doc)
 
 
 # ================================================================
@@ -571,11 +587,11 @@ _hdr_r.font.name = 'Times New Roman'; _hdr_r.font.size = Pt(12); _hdr_r.bold = T
 
 # TOC entries: (label, page-number-string, bold)
 toc_entries = [
-    ('ACKNOWLEDGEMENTS', 'ii', False),
-    ('LIST OF TABLES', 'vii', False),
-    ('LIST OF FIGURES', 'viii', False),
-    ('LIST OF SYMBOLS AND ABBREVIATIONS', 'ix', False),
-    ('ABSTRACT', 'x', False),
+    ('ACKNOWLEDGEMENTS', 'i', False),
+    ('LIST OF TABLES', 'vi', False),
+    ('LIST OF FIGURES', 'vii', False),
+    ('LIST OF SYMBOLS AND ABBREVIATIONS', 'viii', False),
+    ('ABSTRACT', 'ix', False),
     ('', '', False),
     ('CHAPTER 1: INTRODUCTION', '1', True),
     ('    1.1  Background and Motivation', '1', False),
@@ -739,18 +755,47 @@ symbols = [
     ('CI', 'Confidence Interval'),
 ]
 
+# Borderless 2-column table per manual template p.30:
+# column 1 = symbol/abbrev (left), column 2 = definition (left-aligned at a
+# fixed x so all definitions line up). Manual rule: single-spaced within an
+# entry, 1.5 space between entries.
+_sym_rows = [row for row in symbols if row[0] or row[1]]
+_sym_table = doc.add_table(rows=len(symbols), cols=2)
+_sym_table.autofit = False
+_col_widths = (Inches(1.5), Inches(4.5))
+_row_idx = 0
 for sym, meaning in symbols:
+    row = _sym_table.rows[_row_idx]
+    row.cells[0].width = _col_widths[0]
+    row.cells[1].width = _col_widths[1]
     if not sym:
-        doc.add_paragraph().paragraph_format.space_after = Pt(6)
+        # Blank spacer row between symbols block and abbreviations block.
+        for cell in row.cells:
+            cell.text = ''
+            cell.paragraphs[0].paragraph_format.space_after = Pt(6)
+        _row_idx += 1
         continue
-    p = doc.add_paragraph()
-    r1 = p.add_run(f'{sym:<20}')
-    r1.font.name = 'Times New Roman'; r1.font.size = Pt(12)
-    r1.bold = True
-    r2 = p.add_run(meaning)
-    r2.font.name = 'Times New Roman'; r2.font.size = Pt(12)
-    p.paragraph_format.space_after = Pt(3)
-    p.paragraph_format.line_spacing = 1.0
+    # Column 1: symbol
+    cell_sym = row.cells[0]
+    cell_sym.text = ''
+    p_sym = cell_sym.paragraphs[0]
+    p_sym.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_sym.paragraph_format.line_spacing = 1.0
+    p_sym.paragraph_format.space_after = Pt(6)
+    r_sym = p_sym.add_run(sym)
+    r_sym.font.name = 'Times New Roman'
+    r_sym.font.size = Pt(12)
+    # Column 2: definition
+    cell_def = row.cells[1]
+    cell_def.text = ''
+    p_def = cell_def.paragraphs[0]
+    p_def.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_def.paragraph_format.line_spacing = 1.0
+    p_def.paragraph_format.space_after = Pt(6)
+    r_def = p_def.add_run(meaning)
+    r_def.font.name = 'Times New Roman'
+    r_def.font.size = Pt(12)
+    _row_idx += 1
 
 doc.add_page_break()
 
@@ -1272,7 +1317,7 @@ add_normal_para(
 
 add_section_heading('4.5', 'Cross-Domain Evaluation on PlantDoc')
 
-add_normal_para(
+add_para_with_cites(
     "A model that performs well on PlantVillage's controlled laboratory images may fail to "
     'transfer to field conditions. To probe this, we evaluate our trained ProtoNet — trained '
     'exclusively on PlantVillage base classes — on the PlantDoc dataset{8}, '

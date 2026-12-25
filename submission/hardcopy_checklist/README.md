@@ -34,8 +34,8 @@ Work through the files **in numerical order**. Each file has a short `## Checkli
 
 ## Separate attachments (not part of the thesis PDF)
 
-- `doc/Annexure - I (E-MTech Project) (1).pdf` — Problem Statement (2 pages)
-- `doc/Annexure - II (E-MTech Project) (1) (1).pdf` — Supervisor Consent, pre-signed (1 page)
+- `doc/Annexure - I (E-MTech Project) (1).pdf` — Problem Statement (1 page)
+- `doc/Annexure - II (E-MTech Project) (1) (1).pdf` — Supervisor Consent, pre-signed (2 pages)
 
 ## Rule-of-thumb timeline
 

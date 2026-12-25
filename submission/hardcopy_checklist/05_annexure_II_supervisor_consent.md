@@ -6,7 +6,7 @@
 
 `doc/Annexure - II (E-MTech Project) (1) (1).pdf`
 
-**Content:** 1 page — supervisor's acceptance of the E-M.Tech thesis supervision role, signed by both parties.
+**Content:** 2 pages — supervisor's acceptance of the E-M.Tech thesis supervision role, signed by both parties.
 
 ## Checklist
 

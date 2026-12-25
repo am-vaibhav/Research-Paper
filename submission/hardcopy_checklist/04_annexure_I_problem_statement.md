@@ -6,7 +6,7 @@
 
 `doc/Annexure - I (E-MTech Project) (1).pdf`
 
-**Content:** 2 pages — project title ("AI-Powered Early Detection of Crop Diseases from Smartphone Images Using Few-Shot Learning"), problem statement, scope, objectives, and the student's name/roll number.
+**Content:** 1 page — project title ("AI-Powered Early Detection of Crop Diseases from Smartphone Images Using Few-Shot Learning"), problem statement, scope, objectives, and the student's name/roll number.
 
 ## Checklist
 

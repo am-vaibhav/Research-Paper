@@ -408,7 +408,7 @@ add_centered_para('of a Thesis submitted by', 12, False, space_after=12)
 # Student name in All CAPS + underlined per manual p.5 template.
 add_centered_para('VAIBHAV KUMAR', 14, True, space_after=24, underline=True)
 
-add_normal_para(
+_cmte_anchor_para = add_normal_para(
     'The thesis of Vaibhav Kumar has been read, found satisfactory and approved by the following DPPC committee members.',
     12, False, False, 18, 0, WD_ALIGN_PARAGRAPH.JUSTIFY
 )
@@ -443,6 +443,66 @@ if _tbl_grid is not None:
     for _gc, _dxa in zip(_tbl_grid.findall(qn('w:gridCol')), _cmte_col_dxa):
         _gc.set(qn('w:w'), str(_dxa))
         _gc.set(qn('w:type'), 'dxa')
+# Supervisor signature image (same scanned PNG used on the Certificate page),
+# floated OVER the "Date : 15/12/2026" text in slot 1 so it reads like a stamp
+# signed on that date. Pawan sir is based outside India — see Annexure II for
+# the signed consent letter.
+_cmte_sup_sig_path = os.path.join(FIGURES_DIR, 'sig', 'supervisor_sig.png')
+_cmte_has_sup_sig = os.path.isfile(_cmte_sup_sig_path)
+
+
+def _float_image_over_text(paragraph, image_path, width_inches,
+                           h_offset_inches, v_offset_inches):
+    """Insert a signature image into `paragraph` as an anchored (floating)
+    picture that overlays the paragraph's own text. Uses wrapNone so the
+    text layout is unchanged; positions the image with absolute offsets
+    relative to the paragraph's own top-left origin."""
+    from copy import deepcopy
+    from lxml import etree
+
+    EMU_PER_INCH = 914400
+
+    # Add inline first (easiest way to get a correct <a:graphic> element)
+    _tmp_run = paragraph.add_run()
+    _tmp_run.add_picture(image_path, width=Inches(width_inches))
+    _drawing = _tmp_run._r.find(qn('w:drawing'))
+    _inline = _drawing.find(qn('wp:inline'))
+    _extent = _inline.find(qn('wp:extent'))
+    _cx = _extent.get('cx')
+    _cy = _extent.get('cy')
+    _doc_pr = _inline.find(qn('wp:docPr'))
+    _cnvgfp = _inline.find(qn('wp:cNvGraphicFramePr'))
+    _graphic = _inline.find(qn('a:graphic'))
+
+    # Build the <wp:anchor> wrapper (behindDoc=0 so sig is in front of text,
+    # but the sig PNG's own transparent pixels let the date text show through
+    # the gaps in the ink strokes)
+    _wp = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'
+    _anchor_xml = (
+        f'<wp:anchor xmlns:wp="{_wp}" distT="0" distB="0" distL="0" distR="0" '
+        f'simplePos="0" relativeHeight="251659264" behindDoc="0" locked="0" '
+        f'layoutInCell="1" allowOverlap="1">'
+        f'  <wp:simplePos x="0" y="0"/>'
+        f'  <wp:positionH relativeFrom="column">'
+        f'    <wp:posOffset>{int(h_offset_inches * EMU_PER_INCH)}</wp:posOffset>'
+        f'  </wp:positionH>'
+        f'  <wp:positionV relativeFrom="paragraph">'
+        f'    <wp:posOffset>{int(v_offset_inches * EMU_PER_INCH)}</wp:posOffset>'
+        f'  </wp:positionV>'
+        f'  <wp:extent cx="{_cx}" cy="{_cy}"/>'
+        f'  <wp:effectExtent l="0" t="0" r="0" b="0"/>'
+        f'  <wp:wrapNone/>'
+        f'</wp:anchor>'
+    )
+    _anchor = etree.fromstring(_anchor_xml)
+    _anchor.append(deepcopy(_doc_pr))
+    _anchor.append(deepcopy(_cnvgfp))
+    _anchor.append(deepcopy(_graphic))
+
+    # Swap inline -> anchor inside the drawing element
+    _drawing.remove(_inline)
+    _drawing.append(_anchor)
+
 for row_idx, (num, name, role, date) in enumerate(committee):
     row = _cmte_table.rows[row_idx]
     row.cells[0].width = _cmte_col_widths[0]
@@ -457,7 +517,10 @@ for row_idx, (num, name, role, date) in enumerate(committee):
     r_name = p_name.add_run(f'Name : {num} {name}, {role}')
     r_name.font.name = 'Times New Roman'
     r_name.font.size = Pt(12)
-    # Column 2: Date
+    # Column 2: Date — slot 1 gets a floating signature image anchored to
+    # this paragraph so the sig visually sits OVER the "Date : 15/12/2026"
+    # text (like a stamp), without pushing the row height or breaking the
+    # cross-column alignment with rows 2–7.
     cell_date = row.cells[1]
     cell_date.text = ''
     p_date = cell_date.paragraphs[0]
@@ -467,6 +530,25 @@ for row_idx, (num, name, role, date) in enumerate(committee):
     r_date = p_date.add_run(f'Date : {date}')
     r_date.font.name = 'Times New Roman'
     r_date.font.size = Pt(12)
+    # Pawan sir's signature is anchored to the paragraph ABOVE the table (not
+    # to this date paragraph) because LibreOffice clamps negative v_offsets
+    # inside a table cell. Anchored outside the cell + positive offset gives
+    # us free vertical placement. See the floating-image call after the loop.
+    pass
+
+# Anchor Pawan sir's signature to the paragraph ABOVE the table, positioned
+# so it floats above "Mr. Pawan Kumar Rai" in column 1. This matches the
+# literal wording of manual §1.3: "DPPC members ... sign above their full
+# legal name." A floating anchor (not inline) means the row height stays
+# the same as rows 2-7, so column alignment is preserved.
+if _cmte_has_sup_sig:
+    _float_image_over_text(
+        _cmte_anchor_para,
+        _cmte_sup_sig_path,
+        width_inches=1.0,
+        h_offset_inches=0.9,
+        v_offset_inches=0.5,
+    )
 
 # --- end of section 0, start of prefacing matter (section 1, Roman numerals) ---
 add_next_section(doc)
